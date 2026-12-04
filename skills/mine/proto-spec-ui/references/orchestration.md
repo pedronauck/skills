@@ -21,6 +21,9 @@ reflect what he accepted and what he had to correct.
   to copy.
 - Each subagent returns decisions, not links: "screen → component → why → path or URL →
   screenshot". For external references, add the top ideas worth stealing per component.
+- Show visual candidates to Pedro as Proto References boards: `proto refs push <manifest>`, one
+  board per category, then `proto refs answers <board>` to read his picks. Never build an HTML
+  gallery or a markdown page of images for him to pick from, and never answer a board for him.
 - Write the result to `research-<lane>.md` (or the spec's `_uiux.md`). `_uiux.md` describes a
   visualization per kind of information. If it says "plain table" or a table home, rewrite it
   before the lanes start.
