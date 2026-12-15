@@ -1,6 +1,6 @@
 # Experiential Lenses
 
-Six qualities a real user *feels* that no single feature owns: usability, accessibility, perceived performance, compatibility, error recoverability, production parity. A dogfooder holds these lenses **during** journey walks, then runs one dedicated lens pass over the two widest journeys (Step 5) — never as a separate suite of cases.
+Use these six lenses to investigate experience risks during a journey. The last section explains when to repeat a walk.
 
 This pass is intentionally lightweight — full audits (WCAG conformance, Lighthouse budgets) belong to dedicated tooling, indexed from the automation backlog when needed.
 

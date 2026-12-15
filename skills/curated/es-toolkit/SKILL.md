@@ -1,19 +1,14 @@
 ---
 name: es-toolkit
-description: Use when implementing utility functions, array operations, object manipulation, or string operations. ALWAYS use es-toolkit instead of custom implementations or native methods.
+description: "Use es-toolkit when a project or task specifies this library. Use its array, object, and string utilities instead of custom or native equivalents."
 allowed-tools: Read, Grep, Glob
 ---
 
 # es-toolkit Usage Guide
 
-This skill provides guidelines and best practices for using the es-toolkit utility library in this project.
-
-## Quick Reference
-
-**MANDATORY**: Always use `es-toolkit` instead of custom implementations or native methods.
-
-For detailed patterns, examples, and checklists, see:
-- [references/patterns.md](references/patterns.md) - Complete usage patterns and migration guides
+Use `es-toolkit` where the project or task specifies it. Prefer the library's equivalent functions over custom utilities.
+Keep unrelated code unchanged. Check installed exports and behavior before a substitution.
+Use [patterns and migration checks](references/patterns.md) for examples.
 
 ## Key Categories
 
@@ -27,15 +22,11 @@ For detailed patterns, examples, and checklists, see:
 
 ## Import Pattern
 
-Always import from specific modules for optimal tree-shaking:
+Import from the specific module.
 
 ```typescript
-// Good: Import from specific modules
 import { compact } from "es-toolkit/array";
 import { merge } from "es-toolkit/object";
-
-// Bad: Import from root (larger bundle)
-import { compact } from "es-toolkit";
 ```
 
 ## Documentation

@@ -1,6 +1,6 @@
 # Shadcn/UI Patterns and Best Practices
 
-This document provides comprehensive guidelines for working with shadcn/ui components in this project.
+Use the section that matches the change. Follow the project’s component, token, and theme conventions.
 
 ## Table of Contents
 
@@ -30,11 +30,9 @@ Shadcn/ui follows these key principles:
 
 ## Design Token System
 
-### Critical Rule: Always Use Design Tokens
+Use the project’s semantic tokens for theme-aware colors. The examples below illustrate one token inventory.
 
-**Never use explicit color values** like `bg-white`, `text-black`, or `border-gray-200` - they break theme switching.
-
-### Required Background Tokens
+### Background tokens
 
 ```tsx
 // Correct - uses design tokens
@@ -49,7 +47,7 @@ Shadcn/ui follows these key principles:
 <div className="bg-gray-100">Breaks theme switching</div>
 ```
 
-### Required Text Tokens
+### Text tokens
 
 ```tsx
 // Correct
@@ -63,7 +61,7 @@ Shadcn/ui follows these key principles:
 <p className="text-gray-600">Inconsistent theming</p>
 ```
 
-### Required Border Tokens
+### Border tokens
 
 ```tsx
 // Correct
@@ -418,7 +416,7 @@ Define color variables in `globals.css`:
 }
 ```
 
-Then extend Tailwind config:
+For projects with a JavaScript Tailwind configuration, the corresponding mapping can use this form.
 
 ```js
 // tailwind.config.js
@@ -599,7 +597,7 @@ export const CardTitle = Title;
 
 ## Validation Checklist
 
-Before completing any task involving shadcn/ui components:
+Select checks for the affected component and the project’s conventions.
 
 - [ ] All colors use design tokens, not explicit values (no `bg-white`, `text-black`, etc.)
 - [ ] Accessibility attributes from Radix UI are preserved
@@ -609,5 +607,4 @@ Before completing any task involving shadcn/ui components:
 - [ ] `data-slot` attributes are added for component identification
 - [ ] Focus states use `focus-visible:ring-*` tokens
 - [ ] Variants are implemented with CVA when multiple options exist
-- [ ] Type checks pass (`pnpm run typecheck`)
-- [ ] Tests pass (`pnpm run test`)
+- [ ] The project’s applicable type checks and tests pass.

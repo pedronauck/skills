@@ -1,6 +1,6 @@
 ---
 name: refactoring-analysis
-description: "Audit code quality and architectural health or plan refactoring using Fowler code smells and techniques; write prioritized findings to docs/_refacs/. Excludes formatting, performance, and security audits."
+description: "Create a prioritized refactoring plan with Fowler’s code smells and techniques. Identify evidence, risk, effort, and verification for each change."
 disable-model-invocation: true
 metadata:
   author: Pedro Nauck
@@ -9,6 +9,8 @@ metadata:
 ---
 
 # Refactoring Analysis
+
+For a general architecture audit, use `architectural-analysis` when available.
 
 Find changes that reduce demonstrated maintenance cost while preserving behavior. Name the code smell, source evidence, and concrete improvement; a textbook category without a practical consequence is not a finding.
 

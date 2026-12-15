@@ -1,15 +1,8 @@
 # Plan Mode Launch & Acceptance (Claude Code & Codex)
 
-Mechanics to run a worker through an interactive planning phase before a
-hands-off implementation: launch the TUI in plan mode, submit the delegation
-packet, watch and answer clarifying questions, review the plan, accept it, and
-supervise hands-off until the worker reports done. Plan-first is opt-in — the
-parent skill's activation gate (explicit user ask or `--plan-mode`) decides
-whether this flow runs at all. The parent `herdr-orchestration` SKILL.md
-carries the transport verbs and the workers-are-TUIs rule — both TUIs here get
-their own named tab and launch through `herdr agent start`, never a headless
-runner. All commands are `rtk`-prefixed. Scope everything to the caller
-workspace; never change focus.
+Use plan mode only for an explicit request or `--plan-mode`.
+Use one named tab per worker. Keep the caller's workspace and focus.
+Follow [Track workers](../SKILL.md#track-workers) for all waits, including `agent prompt --wait`.
 
 ## Contents
 
@@ -23,6 +16,9 @@ workspace; never change focus.
 
 ## Shared rules (both TUIs)
 
+- For a plan-only request, return the plan. Do not select an implementation option.
+- Start implementation only when the user authorized it and all required approvals apply.
+  Keep the worker within the host and project permissions.
 - TUI strings (status lines, acceptance menus, option labels) are
   build-specific. Verify them with `agent read` on first use against the
   installed version (`rtk claude --version` / `rtk codex --version`). If a
@@ -49,20 +45,14 @@ workspace; never change focus.
 
 ## Claude Code: launch in plan mode
 
-`claude` has a first-class flag: `--permission-mode plan`. It composes with
-`--dangerously-skip-permissions` (which stays mandatory for workers), so the
-worker plans first and runs unattended after acceptance.
-
-Create the named tab, then pass the packet as launch argv — the session starts
-planning immediately and skips the TUI-ready race entirely:
+Use `--permission-mode plan`. Pass the packet as one argument.
 
 ```bash
 rtk herdr tab create --workspace "$HERDR_WORKSPACE_ID" --cwd "$PWD" \
   --label "opus: fix loops (plan)" --no-focus
 
-rtk herdr agent start fix-loops --kind claude --pane <root_pane_id> -- \
-  --dangerously-skip-permissions --permission-mode plan \
-  "<packet, single block>"
+rtk herdr agent start fix-loops --kind claude --pane "$root_pane_id" -- \
+  --permission-mode plan "$packet"
 ```
 
 To launch without an initial prompt, drop the packet argument and submit with
@@ -70,9 +60,8 @@ To launch without an initial prompt, drop the packet argument and submit with
 
 Confirm plan mode via `agent read <name> --source visible`: the input-box
 status area must indicate plan mode (current builds show `plan mode on`). If a
-session is already running outside plan mode, **shift+tab** cycles the
-permission modes (default → accept edits → plan → bypass) — press and re-check
-until plan mode shows:
+session is already running outside plan mode, verify the next mode before using **shift+tab**.
+Never select a mode that exceeds the worker's permissions.
 
 ```bash
 rtk herdr agent send-keys fix-loops shift+tab
@@ -89,12 +78,10 @@ builds title it `Would you like to proceed?`), typically:
   3. No, keep planning
 ```
 
-Catch it with `rtk herdr pane wait-output <pane_id> --match "Would you like to
-proceed?"` (or the `blocked` status wait). Review the plan first, then select
-the **auto-accept** option — workers run unattended, and manual approval would
-stall the tab waiting for per-edit confirmations. Press Enter while the
-auto-accept option is highlighted (move with `agent send-keys <name> down` /
-`up` if another option is selected):
+Use the `blocked` status or match the menu title with `pane wait-output`.
+Review the plan. Select the option that preserves the authorized edit permissions.
+Use auto-accept only when the current policy and authorization permit automatic edits.
+Move with `agent send-keys <name> down` or `up`. Confirm the highlighted option before pressing Enter.
 
 ```bash
 rtk herdr agent send-keys fix-loops enter
@@ -115,8 +102,7 @@ bare into its named tab, enter Plan mode, then submit the packet:
 rtk herdr tab create --workspace "$HERDR_WORKSPACE_ID" --cwd "$PWD" \
   --label "codex: audit auth (plan)" --no-focus
 
-rtk herdr agent start audit-auth --kind codex --pane <root_pane_id> -- \
-  --yolo
+rtk herdr agent start audit-auth --kind codex --pane "$root_pane_id"
 ```
 
 `agent start` returns only once the TUI is ready for input. Then enter Plan
@@ -131,7 +117,7 @@ does not, send shift+tab again and re-check (the key cycles modes). Do not
 submit the packet until `Plan mode` is confirmed. Then submit:
 
 ```bash
-rtk herdr agent prompt audit-auth "<packet, single block>" --wait --timeout 300000
+rtk herdr agent prompt audit-auth "$packet" --wait --timeout 300000
 ```
 
 ## Codex: accept the plan
@@ -145,10 +131,8 @@ Implement this plan?
   3. No, stay in Plan mode             Continue planning with the model.
 ```
 
-Catch it with `rtk herdr pane wait-output <pane_id> --match "Implement this
-plan?"` (or the `blocked` status wait). Review the plan first, then select
-option **1** (keeps the investigation context) by pressing Enter while it is
-highlighted:
+Use the `blocked` status or match the menu title with `pane wait-output`.
+For authorized implementation, review the plan. Confirm that the highlighted option preserves the investigation context and permissions before pressing Enter.
 
 ```bash
 rtk herdr agent send-keys audit-auth enter
@@ -159,30 +143,13 @@ Confirm the status line no longer shows `Plan mode` and the worker is
 
 ## Watch plan mode & answer questions
 
-Block on `agent wait <name> --until blocked` in 3–5 minute check-in intervals
-while the worker investigates (per the parent skill's *Track workers* rule —
-the timeout is a check-in, never a deadline); on expiry, `agent read <name>
---source visible` and re-enter the wait. If the worker asks a clarifying
-question, answer it via `agent prompt` using the delegation-packet context.
+Use the supervised `agent wait <name> --until blocked` command for questions and menus.
+Answer direct questions with `agent prompt` using the delegation packet.
 Update the state registry: `planning` while investigating, `plan-review` when
 the acceptance menu appears, `plan-accepted` once accepted.
 
 ## Hands-off monitoring & completion
 
-After acceptance, only observe. Block on the terminal states in 3–5 minute
-check-in intervals — implementation, validation, and any QA regularly span
-many intervals, and the worker is never cut off because a wait expired:
-
-```bash
-rtk herdr agent wait fix-loops --until done --timeout 300000
-rtk herdr agent wait fix-loops --until blocked --timeout 300000
-```
-
-On expiry, read the screen and re-enter the wait. On `blocked`, read the
-screen and answer only a direct blocking question; on a stop condition (errors
-it cannot resolve, out-of-scope request), stop and report. When the worker
-reports done, verify its claims per the parent skill: re-open cited files,
-inspect current command evidence, and review the diff before accepting the
-patch. Rerun only checks whose evidence is missing, stale, or unreliable, plus
-uncovered integration checks. Keep the worker for planned integration follow-ups;
-record the final disposition and retire it per the parent skill.
+After acceptance, use the same supervision rules until the worker reports `done` or `blocked`.
+For `blocked`, inspect the screen. Answer only the blocking question within your authority.
+Report any stop condition. Follow the parent skill to verify results and retire the worker.

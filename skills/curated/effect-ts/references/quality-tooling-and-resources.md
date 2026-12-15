@@ -180,7 +180,7 @@ Essential Effect ecosystem packages:
 
 ## Validation Checklist
 
-Before finishing a task involving Effect-TS:
+Select checks that apply to the change. Follow the project’s existing tooling and TypeScript configuration.
 
 - [ ] Effect Language Service installed and configured
 - [ ] TypeScript `strict` and `exactOptionalPropertyTypes` enabled
@@ -215,11 +215,11 @@ Before finishing a task involving Effect-TS:
 - [ ] Tests use `it.effect`, `it.scoped`, `it.live` appropriately
 - [ ] Immutable data structures used throughout
 - [ ] Proper Layer composition and provision to programs
-- [ ] Run `pnpm run typecheck` and `pnpm run test`
+- [ ] Run the project’s type checks and affected tests.
 
 ## Effect Solutions CLI
 
-The Effect Solutions CLI provides curated best practices. Use it before working on Effect code:
+Use the optional Effect Solutions CLI for unresolved questions if the project already provides it. These examples use pnpm.
 
 ```bash
 pnpm exec effect-solutions list              # List all topics

@@ -2,7 +2,7 @@
 
 Use only when this slice addresses an unresolved application claim. `N/A — <reason>` is valid for an inapplicable slice; no URL or quotation is required for an explicit evidence gap. Never fabricate evidence to fill the schema.
 
-Use this as a focused research brief only when its question is unresolved. Substitute `{{...}}` from existing context; local research is sufficient for a narrow question. Delegate independent slices only when their scope warrants it.
+Use existing context for `{{...}}`. Research the open question directly. Delegate independent questions only with authorization.
 
 ---
 
@@ -14,7 +14,7 @@ You are mapping the regulatory and industry context for a startup applying to Y 
 **Write to (the ONLY path you may write):** `{{WORKSPACE}}/04_research/04_regulatory-context.md`
 **Do NOT write anywhere else. Do NOT edit existing files.**
 
-**Investigate** (use WebSearch + WebFetch):
+**Investigate** (use available sources and verify missing or stale facts):
 - Laws, licenses, certifications, or compliance regimes that gate this business (e.g. HIPAA, SOC2, FDA, financial licensing, data residency, GDPR).
 - Recent or pending regulatory changes (last 24 months) that help or hurt.
 - Industry-specific gotchas: insurance, liability, procurement cycles, incumbency lock-in.

@@ -1,6 +1,6 @@
 ---
 name: proto-spec-ui
-description: Prototype the screens of a spec in the proto gallery (@protohq/cli) to Pedro's quality bar, from reference research through gallery structure, visual QA, comment rounds and implementation parity. Use when asked to make the /proto of a spec, to redo or review such a prototype, to apply a round of gallery comments across a spec, or to implement a spec from its approved prototypes. CLI, meta and guard mechanics belong to the proto skill; a single comment thread belongs to proto-apply-comments.
+description: "Prototype or review spec screens in the @protohq/cli gallery. Apply feedback across screens or implement an approved prototype."
 ---
 
 # Prototype a spec's UI
@@ -13,45 +13,42 @@ him repeating the same corrections over and over:
 - components are hand-made when the app already has them
 - the gallery is a mess
 
-This skill stops those repeats. Mechanics (`proto check`, `meta`, drafts, flows, guards, comments CLI) live in the
-`proto` skill. Load it alongside this one. The project's `docs/design/prototyping.md` and `AGENTS.md` override
-anything here for that project.
+Follow the project's `AGENTS.md` and `docs/design/prototyping.md` when present.
+For CLI operations, use the `proto` skill if available. Otherwise, check the project scripts and installed CLI help.
 
-## Procedure
+## Choose the requested outcome
 
-Order matters at steps 2→3→4 and 5→6. The rest adapts to the request.
+- **Review.** Inspect the requested screens and states against the spec and visual requirements. Report defects with evidence.
+  A review alone requires no edits, persistent server, commit, or approval.
+- **One comment.** Use `proto-apply-comments` when available. Otherwise, use the project's comment workflow.
+  Check for the same pattern elsewhere. Respect the requested scope.
+- **Comment round.** Apply the feedback to all affected screens in scope.
+  Verify each change at the original viewport and theme. Name affected screens in the reply.
+  Update the spec, `_uiux.md`, and relevant ADRs or question list for approved behavior changes within scope.
+  Reply with evidence and resolve threads only when authorized. Pedro owns approval.
+- **New prototype.** Follow the gallery procedure below. For a partial change, reuse existing research and verify affected states and flows.
+- **Implementation.** Use the approved prototype and resolved comments as the contract. Follow [Parity](#parity).
 
-1. **Read the spec and map the screens.** Use `_spec.md`, `_uiux.md`, roles and the data each screen shows. List
-   the real navigable screens (routes and settings sections) in the order a user meets them. Spec gaps found while
-   drawing go to Pedro as `Q1 - a)` questions: a short "why" first, no jargon, recommended option first and marked.
-   Don't decide for him or turn the doubt into a gallery state.
-2. **Research before drawing anything.** For each screen, produce a visualization map:
-   - the question the screen answers;
-   - the shape of each piece of information and the component that encodes it;
-   - the product components it reuses, with their paths;
-   - the reference it learns from, from captures of the app's most mature sibling modules, the design-system
-     catalog and external references.
+## Gallery procedure
 
-   Run this research in parallel subagents per area. The output is decisions per screen, not a list of links.
-   See `references/visual-bar.md` §Information shapes and `references/orchestration.md` §Research.
-3. **Build one reference first.** Build the shell, the home or cockpit, and the main list screen. Compare them side
-   by side with the sibling module's real screens. Fan out only after they hold that level.
-4. **Fan out by surface.** Use one strong agent (Opus High unless Pedro names another model and effort) per group
-   of screens, with disjoint files and a brief carrying Pedro's literal directions and this skill. Workers run only
-   `proto check --json` and `proto flow coverage --json`. See `references/orchestration.md` §Lanes.
-5. **Run conductor QA before Pedro sees anything.** Render every state, open the images and click every interaction.
-   Return defects to the lanes and repeat until clean. See §Visual QA below.
-6. **Show it live.** Keep the gallery server running and send direct links for each screen and state. Never ask
-   Pedro to start a command. Before pointing him there, check that the server is still up. Commit screen by screen,
-   most visible first. Never leave placeholder screens in a gallery he is watching.
-7. **Apply comment rounds.** Use `proto-apply-comments`. Every comment is a pattern: fix its whole class on every
-   screen that shares it, then name those screens in the reply. Answer each thread with what changed and a screenshot
-   at the viewport he commented from. Resolve threads but never approve them. When a comment changes product
-   behaviour, update the spec, `_uiux.md` and the ADRs or Q list too.
-8. **Commit and hand off.** Commit after Pedro approves. The approved prototype becomes the frontend contract (§Parity).
-
-Done when Pedro approves in chat or in the gallery. Before that, `proto check` and flow coverage are clean, there
-are no console errors in any state, and the conductor has looked at every state in both themes.
+1. **Map the screens.** Read the spec, `_uiux.md`, roles, and available data.
+   List routes and settings sections in order of use.
+   Reserve `Q1 - a)` questions for unresolved product choices. Explain why each choice matters and mark the recommended option first.
+2. **Research the design.** Identify the question each screen answers.
+   Map each information shape to a component, its source path, and a visual reference.
+   Compare mature sibling modules, the design system, and relevant external references.
+   Use the information shapes in `references/visual-bar.md`.
+3. **Build a reference.** Start with the shell, home or cockpit, and main list when applicable.
+   Compare them with the sibling screens before extending the pattern.
+4. **Build the remaining screens.** Work directly unless the task authorizes delegation.
+   For parallel work, use `references/orchestration.md` for research, file ownership, and checks.
+5. **Verify the gallery.** Complete [Visual QA](#visual-qa) before presentation. Correct defects and recheck affected states.
+6. **Present the live gallery.** Reuse the project server or start it on the documented port.
+   Verify availability and send direct links for each screen and state. Keep it available during live review.
+   Present the most visible screens first. Omit placeholders.
+7. **Separate delivery from approval.** Report the verified draft as ready for review. Only Pedro can approve it.
+   Commit only after Pedro approves the work and authorizes the commit.
+   If the gallery records a commit, verify that it matches the approved draft before recording Pedro's explicit approval.
 
 ## Gallery structure
 
@@ -73,15 +70,13 @@ are no console errors in any state, and the conductor has looked at every state 
 
 ## Visual bar
 
-`references/visual-bar.md` is the full rulebook. Read it before the first draft and again before QA. The rules
-Pedro repeats most:
+Use `references/visual-bar.md` for the first draft. Reuse the applicable sections during QA.
 
 - **Shape follows information.** "KPI strip + table" is never a default layout.
   - A count with a limit is a meter. A split is a distribution bar. A series is a chart with comparison. A queue is
     a forecast with its limit line. A history is a timeline. A hierarchy is a tree. A flow is a graph.
   - Every number carries context. A new module gets a home or cockpit with data.
-- **Product components first.** Hand-rolling something the app already has is a defect. Workers may make minimal
-  production-view changes (a prop, a slot, a container fix), so never forbid them.
+- **Product components first.** Reuse existing components. Change a production prop, slot, or container only within the authorized scope.
 - **Roomy, calm, consistent.** Use one spacing scale, real padding and rows that breathe. Never shrink type to fit.
   - One surface per area, never card inside card.
   - Neutral by default; color only means something. Selection is neutral gray, never green.
@@ -93,7 +88,8 @@ Pedro repeats most:
 
 ## Visual QA
 
-The conductor does this, not the workers:
+For a full prototype, the person or agent responsible for integration runs these checks.
+For a focused review or change, check the affected states and interactions.
 
 - **Viewports.** Capture each state at Pedro's review viewports: 1396×693 dark first, then 1440×900, ≥2084 wide
   and 390 mobile, in light and dark.
@@ -105,8 +101,8 @@ The conductor does this, not the workers:
 - **Side-by-side gate.** Each screen is compared with the sibling module's capture.
   - "No padrão do produto" is a claim that needs that comparison.
   - Count imports from the product kit (page, panel, table, KPI, charts). If a screen has zero, block it.
-- **Heavy gates only at the end.** Prototype gates are `proto check`, typecheck, lint, format, doctor and build,
-  once, by the conductor. Never run the repo's full `verify` or integration tests for a prototype.
+- **Final checks.** Run `proto check`, flow coverage, typecheck, lint, format, doctor, and build once for the complete prototype.
+  Follow the project’s required gates. Reserve additional integration checks for changes that affect production behavior.
 
 ## Parity
 
@@ -123,9 +119,8 @@ The approved prototype is the frontend contract:
 
 ## References
 
-- `references/visual-bar.md`: before drafting, before QA, and when a comment names a visual problem.
+- `references/visual-bar.md` for the first draft, visual QA, or the specific pattern in a comment.
 - `references/orchestration.md`: when orchestrating workers. Covers research subagents, lane briefs, the gate split
   and comment rounds with several workers.
-- The project's `docs/design/prototyping.md` (its "Spec prototypes" section when present): before step 2, for
-  the sibling modules to mirror, the component kit and local traps.
+- The project’s `docs/design/prototyping.md` for sibling modules, the component kit, and local constraints during research.
 - `references/projects.md`: when the repo is CompozyOS (component names, vocabulary, avatar and shell patterns).

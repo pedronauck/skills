@@ -15,6 +15,7 @@ Exit codes: 0 ok, 1 usage/environment error, 2 git/gh failure.
 """
 
 import argparse
+import ast
 import json
 import re
 import shutil
@@ -24,7 +25,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True  # keep the tracked skill tree free of __pycache__
 
-from _common import freeze_snapshot, glob_to_regex
+from _common import freeze_snapshot, git_fields, glob_to_regex
 
 ROUND_KEEP = {"state.json", "round.json", "rounds"}
 
@@ -142,34 +143,32 @@ def diff_spec(base, head, staged, worktree):
 
 def diff_name_status(repo_root: Path, spec):
     entries = []
-    for line in run(["git", "diff", "--name-status", "-M50", *spec], repo_root).stdout.splitlines():
-        parts = line.split("\t")
-        status = parts[0]
-        if status.startswith("R") and len(parts) == 3:
-            entries.append({"path": parts[2], "status": status, "old_path": parts[1]})
-        elif len(parts) >= 2:
-            entries.append({"path": parts[1], "status": status, "old_path": None})
+    fields = iter(git_fields(repo_root, "diff", "--name-status", "-z", "-M50", *spec))
+    for status in fields:
+        old_path = next(fields) if status.startswith(("R", "C")) else None
+        entries.append({"path": next(fields), "status": status, "old_path": old_path})
     return entries
 
 
 def numstat(repo_root: Path, spec, extra=()):
     stats = {}
-    for line in run(["git", "diff", "--numstat", "-M50", *extra, *spec], repo_root).stdout.splitlines():
-        parts = line.split("\t")
-        if len(parts) < 3:
-            continue
-        adds, dels, path = parts[0], parts[1], parts[-1]
-        if "=>" in path and "{" in path:  # rename syntax a/{b => c}/d
-            prefix, rest = path.split("{", 1)
-            inner, suffix = rest.split("}", 1)
-            path = prefix + inner.split(" => ")[1] + suffix
-        elif " => " in path:
-            path = path.split(" => ")[1]
+    fields = iter(git_fields(repo_root, "diff", "--numstat", "-z", "-M50", *extra, *spec))
+    for line in fields:
+        adds, dels, path = line.split("\t", 2)
+        if not path:  # Git emits both paths for a rename or copy.
+            next(fields)
+            path = next(fields)
         stats[path] = (None if adds == "-" else int(adds), None if dels == "-" else int(dels))
     return stats
 
 
-def looks_generated(repo_root: Path, path: str) -> bool:
+def looks_generated(repo_root: Path, path: str, *, from_index: bool = False) -> bool:
+    if from_index:
+        blob = subprocess.run(["git", "cat-file", "blob", f":{path}"], cwd=repo_root, capture_output=True)
+        if blob.returncode:
+            sys.stderr.write(f"warn: cannot inspect the index blob for {path}. Keep the file in scope.\n")
+            return False
+        return any(marker in blob.stdout[:2048] for marker in GENERATED_MARKERS)
     f = repo_root / path
     if not f.is_file():
         return False
@@ -189,16 +188,25 @@ def parse_range(value: str):
     return start, lines
 
 
+def patch_path(line: str) -> str:
+    """Decode the C-style byte escapes in a quoted Git patch header."""
+    raw = line[4:].rstrip("\t")
+    return ast.literal_eval("b" + raw).decode() if raw.startswith('"') else raw
+
+
 def collect_hunks(repo_root: Path, spec):
     """Per-file hunk ranges: new-side for edits/additions (the publish anchors),
     old-side for pure deletions so removed code still gets judged."""
     hunks, current, old_path = {}, None, None
-    for line in run(["git", "diff", "-U0", "-M50", *spec], repo_root).stdout.splitlines():
-        if line.startswith("--- "):
-            raw = line[4:].strip()
+    cmd = ["git", "-c", "core.quotePath=true", "diff", "-U0", "-M50", "--src-prefix=a/", "--dst-prefix=b/", *spec]
+    for line in run(cmd, repo_root).stdout.splitlines():
+        if line.startswith("diff --git "):
+            current = old_path = None
+        elif current is None and line.startswith("--- "):
+            raw = patch_path(line)
             old_path = None if raw == "/dev/null" else raw.removeprefix("a/")
-        elif line.startswith("+++ "):
-            raw = line[4:].strip()
+        elif current is None and line.startswith("+++ "):
+            raw = patch_path(line)
             current = old_path if raw == "/dev/null" else raw.removeprefix("b/")
         elif line.startswith("@@") and current:
             m = re.match(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@", line)
@@ -216,7 +224,7 @@ def collect_hunks(repo_root: Path, spec):
 
 def untracked_paths(repo_root: Path, out_rel: str):
     paths = []
-    for path in run(["git", "ls-files", "--others", "--exclude-standard"], repo_root).stdout.splitlines():
+    for path in git_fields(repo_root, "ls-files", "-z", "--others", "--exclude-standard"):
         if path.startswith(".deep-review/") or (out_rel and path.startswith(out_rel + "/")):
             continue
         paths.append(path)
@@ -288,6 +296,11 @@ def main():
             target = f"diff:{base_ref}"
             diff_command = f"git diff {base[:12]}..{head[:12]} -- <file>"
 
+    if args.pr or (not args.staged and not args.worktree and args.head != "HEAD"):
+        checkout = run(["git", "rev-parse", "HEAD"], repo_root).stdout.strip()
+        if checkout != head:
+            ap.error(f"Review head {head} differs from checkout {checkout}. Use a separate worktree at {head}.")
+
     filters, filter_source = load_filters(repo_root)
     excludes = [(p, glob_to_regex(p[1:])) for p in filters if p.startswith("!")]
     includes = [(p, glob_to_regex(p)) for p in filters if not p.startswith("!")]
@@ -308,6 +321,8 @@ def main():
     stats = numstat(repo_root, spec)
     ws_stats = numstat(repo_root, spec, extra=("-w", "--ignore-blank-lines"))
     hunk_map = collect_hunks(repo_root, spec)
+    # Read the index only when the working copy differs from the staged file.
+    unstaged = set(git_fields(repo_root, "diff", "--no-renames", "--name-only", "-z")) if args.staged else set()
     if args.worktree:
         tracked = {e["path"] for e in entries}
         for path in untracked_paths(repo_root, out_rel):
@@ -348,7 +363,7 @@ def main():
                 disposition, reason = "skipped", f"pure rename from `{e['old_path']}`"
             elif (adds or dels) and ws_stats.get(path, (0, 0)) == (0, 0):
                 disposition, reason = "skipped", "whitespace-only change"
-            elif status != "D" and looks_generated(repo_root, path):
+            elif status != "D" and looks_generated(repo_root, path, from_index=path in unstaged):
                 disposition, reason = "skipped", "generated-file marker in content"
             elif delta_paths is not None and path not in delta_paths:
                 disposition, reason = "carried", f"unchanged since round {round_n - 1} head"
@@ -361,7 +376,7 @@ def main():
         counts[disposition] += 1
         files.append(rec)
 
-    snapshot = freeze_snapshot(repo_root, out_dir.resolve())
+    snapshot = freeze_snapshot(repo_root, out_dir.resolve(), staged=args.staged)
     manifest = {
         "target": target, "mode": "staged" if args.staged else mode, "round": round_n,
         "base": base, "effective_base": effective_base, "head": head,

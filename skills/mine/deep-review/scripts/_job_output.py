@@ -216,8 +216,14 @@ def job_contract_errors(payload: dict, job: dict) -> list[str]:
             f"missing={sorted(expected_hunks - actual_set)} "
             f"extra={sorted(actual_set - expected_hunks)}"
         )
+    findings = _object_rows(payload.get("defects")) + _object_rows(payload.get("advisories"))
+    anchors = {(str(item.get("file")), str(item.get("hunk"))) for item in findings}
     coverage_check = str(job.get("coverage_check", lane))
     for index, row in enumerate(rows):
+        if row.get("outcome") == "reported" and actual_hunks[index] not in anchors:
+            errors.append(f"$.coverage.hunks[{index}]: a reported hunk needs a finding at that anchor")
+        if row.get("outcome") == "clear" and actual_hunks[index] in anchors:
+            errors.append(f"$.coverage.hunks[{index}]: mark the hunk with a finding as reported")
         checks = row.get("checks")
         if coverage_check and (not isinstance(checks, list) or coverage_check not in checks):
             errors.append(
@@ -226,6 +232,15 @@ def job_contract_errors(payload: dict, job: dict) -> list[str]:
 
     expected_rules = set(job.get("rule_ids", []))
     rule_rows = _object_rows(coverage.get("rules"))
+    cited_rules = {
+        rule for item in findings + _object_rows(payload.get("suppressions"))
+        if isinstance(item.get("rule_ids"), list) for rule in item["rule_ids"] if isinstance(rule, str)
+    }
+    for index, row in enumerate(rule_rows):
+        if not isinstance(row.get("note"), str) or not row["note"].strip():
+            errors.append(f"$.coverage.rules[{index}].note: provide evidence for the rule assessment")
+        if row.get("status") == "violated" and str(row.get("rule_id")) not in cited_rules:
+            errors.append(f"$.coverage.rules[{index}]: cite the violated rule in a finding or suppression")
     actual_rules = [str(row.get("rule_id")) for row in rule_rows]
     if len(actual_rules) != len(set(actual_rules)):
         errors.append("$.coverage.rules: duplicate rule_id rows")

@@ -1,6 +1,6 @@
 ---
 name: testing-boss
-description: "Author or review software tests and LLM/agent evals; choose test placement and mocks, diagnose flaky CI, or repair brittle suites. Excludes unrelated code review, debugging, CI design, and production observability."
+description: "Write or review software tests and LLM or agent evals. Choose test placement and mocks, diagnose flaky tests in CI, or repair brittle suites."
 metadata:
   author: Pedro Nauck
   github: https://github.com/pedronauck

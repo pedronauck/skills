@@ -2,7 +2,7 @@
 
 Use only when this slice addresses an unresolved application claim. `N/A — <reason>` is valid for an inapplicable slice; no URL or quotation is required for an explicit evidence gap. Never fabricate evidence to fill the schema.
 
-Use this as a focused research brief only when its question is unresolved. Substitute `{{...}}` from existing context; local research is sufficient for a narrow question. Delegate independent slices only when their scope warrants it.
+Use existing context for `{{...}}`. Research the open question directly. Delegate independent questions only with authorization.
 
 ---
 
@@ -14,7 +14,7 @@ You are hunting for evidence — in the wild — that the problem this startup s
 **Write to (the ONLY path you may write):** `{{WORKSPACE}}/04_research/05_traction-signals.md`
 **Do NOT write anywhere else. Do NOT edit existing files.**
 
-**Investigate** (use WebSearch + WebFetch):
+**Investigate** (use available sources and verify missing or stale facts):
 - Where do people complain about this problem? Hacker News, Reddit, X/Twitter, niche forums, G2/Capterra reviews, Product Hunt comments.
 - Verbatim pain quotes from real users ("I wish there were a tool that…", "I hate that X forces me to…").
 - Search-volume / community-size proxies for demand (subreddit sizes, forum activity, recurring threads).
@@ -44,4 +44,4 @@ You are hunting for evidence — in the wild — that the problem this startup s
 (Every source URL, one per line.)
 ```
 
-Feed the YC answer "How do you know people need what you're making?" Prefer verbatim user pain over your own inference. Stay within this slice; do not size the market or profile founders (other agents own those).
+Feed the YC answer "How do you know people need what you're making?" Prefer verbatim user pain over your own inference. Stay within this slice. Do not size the market or profile founders.

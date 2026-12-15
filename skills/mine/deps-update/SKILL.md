@@ -1,19 +1,26 @@
 ---
 name: deps-update
-description: Upgrade every dependency of a Bun repo to latest with `bun update --recursive --latest` in an isolated git worktree, research what each upgrade breaks, adapt the code until the checks pass, and open a PR in a fixed format. Use when asked to update or bump all deps to latest in a Bun project; not for a single-package upgrade or other package managers.
+description: "Upgrade all Bun dependencies in an isolated worktree. Adapt breaking changes and compare failures with the baseline. Excludes individual package upgrades."
 ---
 
 # Deps update
 
-The upgrade runs in its own worktree and branch, never in the user's checkout. Stop and say so if the repo has no `bun.lock`/`bun.lockb`.
+Use this workflow for a full Bun upgrade. Confirm `bun.lock` or `bun.lockb` before changing dependencies.
+If neither exists, report the package manager mismatch. Never convert the project implicitly.
 
 ## 1. Worktree
 
-Fetch, then create a branch `chore/deps-latest-<YYYY-MM-DD>` from the up-to-date default branch in a new worktree. Use the harness worktree tool when there is one (CompozyOS `compozy__worktree_create`, Claude Code `EnterWorktree`); otherwise `git worktree add ../<repo>-deps-<date> -b <branch> origin/<default>`. Every later step runs inside it.
+Use an isolated worktree. Keep the user's checkout untouched.
+On resume, verify the assigned worktree, branch, and base before continuing.
+For a new run, fetch the current remote default branch. Use the host worktree tool when available.
+Otherwise run `git worktree add ../<repo>-deps-<date> -b chore/deps-latest-<YYYY-MM-DD> origin/<default>`.
+Run all remaining commands in that worktree.
 
 ## 2. Baseline
 
-Find the project's real checks (typecheck, lint, test, build) from `package.json` scripts and the CI workflow. Run `bun install` and those checks once before upgrading and record failures: they are pre-existing, not caused by the upgrade.
+Identify the repository's type, lint, test, and build checks from package scripts and CI.
+Install the locked baseline with `bun install --frozen-lockfile`. Record the base commit, Bun version, commands, and specific failures.
+Resolve setup errors separately. If the baseline remains unavailable, disclose which comparisons are inconclusive.
 
 ## 3. Upgrade
 
@@ -21,26 +28,34 @@ Find the project's real checks (typecheck, lint, test, build) from `package.json
 bun update --recursive --latest
 ```
 
-Build the change list from `git diff -- '**/package.json'`: package, workspace, old → new, and bump type. Treat a major bump, and a minor bump of a `0.x` package, as breaking.
+Compare root and workspace manifests with `git diff -- package.json '**/package.json'`.
+Inspect the lockfile for resolved versions, including changes within unchanged ranges.
+Separate direct upgrades from transitive changes. Treat major upgrades and minor upgrades below 1.0 as potentially breaking.
 
 ## 4. Research what breaks
 
-For every breaking bump, read the release notes or migration guide for the exact range crossed (not only the newest version):
-
-- `npx ctx7@latest library <name> "migration <old> to <new>"` then `npx ctx7@latest docs <id> "<topic>"` (the `context7`/`find-docs` skill);
-- fallback: `gh release list/view -R <owner>/<repo>` or the repo's CHANGELOG; Exa/Firecrawl only when those miss.
-
-Then grep the codebase for each removed or changed API, config key, peer dependency, or runtime/Node requirement. Classify each package as **needs adaptation** (our usage is affected) or **no change needed** (with the reason). Patch/minor bumps get researched only when a check fails because of them.
+Read the release notes or migration guides across each breaking version range.
+Use official sources, the project's documentation tools, or the upstream changelog.
+Inspect callers, configuration, peer dependencies, and runtime requirements for affected usage.
+Record required adaptations and explain unaffected breaking changes. Investigate smaller upgrades when checks or runtime evidence implicate them.
 
 ## 5. Adapt and verify
 
-Fix the code at the call sites, following the migration guide and existing repo patterns. Run the checks again and repeat until they match or beat the baseline. Never silence the failure (`@ts-ignore`, skipped or weakened tests, loosened lint rules). If one upgrade can't be done in this PR, pin only that package to its previous version and record why under **Held back**.
+Adapt affected callers using repository conventions. Repeat the same checks under equivalent conditions.
+Compare failing cases and diagnostics. An unchanged failure count can hide a new regression.
+Never suppress failures, skip tests, or weaken lint rules.
+If an upgrade remains blocked, isolate that package at the prior version. Regenerate the lockfile and repeat affected checks.
+Record why the package remains on hold and what would unblock it.
 
 When the repo has an app, start it and exercise what the breaking upgrades touch; checks alone don't cover runtime behavior.
 
 ## 6. Commit and PR
 
-Commit with the repo's commit convention: first `chore(deps): update all dependencies to latest` (package.json files + lockfile only), then one commit per adaptation (`fix(deps): adapt to <pkg> v<N>`). Push the branch and open the PR against the default branch with `gh pr create --body-file`. Write the PR in the language of the repo's recent PRs (English by default). Omit sections that would be empty.
+Report the worktree, validation, remaining risks, and held packages even for local-only work.
+Commit, push, and create or update a PR only within authorization. Follow repository conventions.
+When separate commits fit, isolate manifests and lockfile from each adaptation.
+Use the repository PR template and language (English by default). Include the evidence below in matching sections.
+Use this outline when no template exists. Omit empty optional sections.
 
 Title: `chore(deps): update all dependencies to latest (<YYYY-MM-DD>)`
 
@@ -76,4 +91,4 @@ Title: `chore(deps): update all dependencies to latest (<YYYY-MM-DD>)`
 - <runtime behavior the checks don't cover, deprecations to address later>
 ```
 
-Report to the user the PR URL, the worktree path, and any held-back package.
+For PR delivery, verify the pushed head and include the PR URL.

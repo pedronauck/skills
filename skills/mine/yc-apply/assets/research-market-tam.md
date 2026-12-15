@@ -2,7 +2,7 @@
 
 Use only when this slice addresses an unresolved application claim. `N/A — <reason>` is valid for an inapplicable slice; no URL or quotation is required for an explicit evidence gap. Never fabricate evidence to fill the schema.
 
-Use this as a focused research brief only when its question is unresolved. Substitute `{{...}}` from existing context; local research is sufficient for a narrow question. Delegate independent slices only when their scope warrants it.
+Use existing context for `{{...}}`. Research the open question directly. Delegate independent questions only with authorization.
 
 ---
 
@@ -14,7 +14,7 @@ You are sizing the market for a startup applying to Y Combinator. YC strongly pr
 **Write to (the ONLY path you may write):** `{{WORKSPACE}}/04_research/03_market-tam.md`
 **Do NOT write anywhere else. Do NOT edit existing files.**
 
-**Investigate** (use WebSearch + WebFetch):
+**Investigate** (use available sources and verify missing or stale facts):
 - Number of potential customers (count the actual buyer population, not a vague industry figure).
 - Realistic per-customer annual spend.
 - A bottom-up TAM: N customers × $X/year × plausible penetration = $Z.
@@ -45,4 +45,4 @@ You are sizing the market for a startup applying to Y Combinator. YC strongly pr
 (Every source URL, one per line.)
 ```
 
-Feed the YC answers "How big is the market?" and "How much could you make?" Show the arithmetic. Stay within this slice; do not profile founders or map competitors in depth (other agents own those).
+Feed the YC answers "How big is the market?" and "How much could you make?" Show the arithmetic. Stay within this slice. Do not profile founders or map competitors in depth.

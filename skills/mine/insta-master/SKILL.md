@@ -14,12 +14,19 @@ Create or improve the requested Instagram content, profile, distribution experim
 Use the matching reference sections:
 
 - Profile/niche: `references/perfil-nicho-autoridade.md`.
+- Content strategy and COCA: `references/estrategia-de-conteudo.md`. Adapt `assets/prompts-ia.md` for ideation or analysis of past posts.
+- Caption search, SEO, and AI discovery: `references/busca-seo-ia.md`.
 - Reels: `references/reels.md`; Stories/cadence: `references/stories-e-cadencia.md`.
 - Distribution diagnosis: `references/algoritmo-e-distribuicao.md`.
 - Creator monetization: `references/monetizacao-creator.md`; client/service work: `references/social-media-negocio.md`.
 - Publication inspection: `references/checklist-publicacao.md`.
 
-Consult other bundled references only for a question they resolve. Quantitative retention thresholds, posting/hashtag counts, content frameworks, and historical creator methods are hypotheses to test against the account's data, not platform guarantees. Verify current platform behavior/policies and commercial facts when they affect a recommendation. Do not infer a shadowban from weak reach alone.
+Optional read-only tools from this skill's directory:
+
+- Inspect caption patterns with `python3 scripts/post-check.py --json "<caption>"`.
+- Calculate retention with `python3 scripts/retencao-check.py --duracao <seconds> --media <average-seconds-watched> --json`.
+
+Test scores, thresholds, posting frequency, hashtag counts, and creator methods against the account's data. Verify current platform rules and commercial facts when they affect the recommendation. Do not infer a shadowban from weak reach alone.
 
 Draft the requested artifact with a clear purpose, audience, format, main message, and CTA when useful. Use `assets/briefing-conteudo.template.md` for a substantial brief; for a single item, the existing context is often enough. Generate a small useful set of options before expanding, and diagnose available data with stated sample limits instead of demanding a month of posts.
 

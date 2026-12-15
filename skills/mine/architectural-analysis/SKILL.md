@@ -1,6 +1,6 @@
 ---
 name: architectural-analysis
-description: "Audit architecture, dead code, duplication, type confusion, and code smells across a codebase. Excludes formatting, performance profiling, security audits, and feature-level reviews."
+description: "Run an architecture audit across a codebase. Identify design flaws, dead code, duplication, and type confusion. Excludes individual diffs and security audits."
 disable-model-invocation: true
 metadata:
   author: Pedro Nauck
@@ -9,6 +9,8 @@ metadata:
 ---
 
 # Architectural Analysis
+
+For a prioritized refactoring plan, use `refactoring-analysis` when available.
 
 Audit the requested scope and report concrete design problems. An audit alone is read-only; existing explicit authorization to apply findings can include remediation. Use the project's boundaries and public compatibility policy when judging a design.
 

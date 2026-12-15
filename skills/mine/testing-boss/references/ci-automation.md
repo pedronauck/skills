@@ -1,9 +1,11 @@
 # CI and Automation — Flaky Discipline, Gates, and Test Quality Probes
 
+The stages, schedules, and thresholds below are examples. Follow the project’s CI policy and existing authorization.
+
 ## Contents
 
 - [Flaky-test taxonomy](#flaky-test-taxonomy)
-- [Quarantine-first flaky workflow](#quarantine-first-flaky-workflow)
+- [Flaky test investigation](#flaky-test-investigation)
 - [Flaky-rate as a first-class CI SLO](#flaky-rate-as-a-first-class-ci-slo)
 - [CI stage pyramid](#ci-stage-pyramid)
 - [Deterministic test architecture](#deterministic-test-architecture)
@@ -26,33 +28,19 @@ Empirical cause distribution from large CI corpora:
 | Async / timing          |  ~45% | Run test N× under runner load; cluster failures by time-of-day         | Replace `sleep` with `wait_until(predicate, timeout)`; await response, not wall-clock      |
 | Concurrency / race      |  ~20% | Stress test with `-race` / TSan; reproduce 100×                        | Add locks; make ops deterministic; serialize the critical region                           |
 | Test order / pollution  |  ~12% | Shuffle test order; run subsets in isolation                           | Per-test schemas / temp-dirs; explicit teardown; no module-level singletons                |
-| External resource       |       | Test fails only when network or runner is loaded                       | Mock the boundary; add resource health check before test body                              |
+| External resource       |       | Test fails under network or runner load | Check resource health. Limit mocks to unit-test I/O. |
 | Non-determinism (RNG)   |       | Failures cluster on certain inputs                                     | Seed RNG, inject FakeClock, use fixed test data                                            |
 | Infrastructure          |       | Failures correlate with one runner pool                                | Standardize runner image; pin memory / CPU; treat infra as code                            |
 
 Cited from Trunk.io's *Ultimate Guide to Flaky Tests* (https://trunk.io/blog/the-ultimate-guide-to-flaky-tests) and Harness *Flaky Tests: The Quiet Killer* (https://www.harness.io/blog/flaky-tests-the-quiet-killer-of-productivity-in-your-ci-pipeline). Key quote: *"Developers thought they 'fixed' the flaky tests by increasing some time values… these time values actually have no effect."* (Wing Lam et al., via Trunk.io.)
 
-## Quarantine-first flaky workflow
+## Flaky test investigation
 
-Re-runs and disabling tests erode signal quality and trust. The pattern that works:
-
-1. **Detect** automatically when a test's pass/fail toggles on the same SHA.
-2. **Quarantine** — move the test to a bucket that keeps running but does not block merge.
-3. **Assign a named owner within 24 hours**. Not a team — a person.
-4. **Set a fix-by date**. Quarantine without a deadline becomes a one-way door.
-5. **Re-entry gate** — for example, ten consecutive clean runs before the test rejoins the main suite.
-
-**Pseudo-config:**
-
-```
-on test_outcome_history(test_id):
-  if flakiness_rate(last_50_runs) > 1%:
-    tag(quarantine)
-    open_ticket(owner = test_owner)
-
-pipeline.merge_gate := failures_in(main_suite)
-                       AND NOT failures_in(quarantine)
-```
+1. Compare repeated results for the same commit, inputs, and environment.
+2. Check for a production defect before you classify the failure as a test defect.
+3. Preserve merge checks. Use quarantine only when project policy and existing authorization permit it.
+4. If you quarantine a test, keep it running. Record the owner, repair deadline, and criteria for reinstatement.
+5. Verify the repair under the conditions that exposed the failure.
 
 **Evidence.** *"The answer is automatic quarantine. Put a flaky test in quarantine so it can still run, but doesn't block the pipeline."* (https://www.harness.io/blog/flaky-tests-the-quiet-killer-of-productivity-in-your-ci-pipeline) *"Every flaky test gets a named owner within 24 hours of identification: Not a team. A person."* (https://thinksys.com/qa-testing/how-to-reduce-flaky-tests-automation-frameworks) Slack's Project Cornflake reduced test-job failure from 56.76% to 3.85% in less than a year using this loop (https://trunk.io/blog/the-ultimate-guide-to-flaky-tests).
 
@@ -122,7 +110,7 @@ Evidence: *"Create temporary directories, test-specific namespaces, and database
 
 E2E suites between services scale exponentially with integrations and need shared envs. Contract tests scale linearly.
 
-**Consumer-driven contract pattern (Pact-style):**
+The following example uses a consumer unit test and provider verification. Publish contracts only with authorization.
 
 ```
 // consumer test
@@ -144,25 +132,22 @@ Evidence: *"Tests scale linearly with the number of integrations, instead of exp
 
 ## Narrow integration tests plus contract tests
 
-"Integration test" is overloaded; broad E2E is slow and fragile. The combination that works:
+- A consumer unit test can use a test double at the provider I/O boundary.
+- Provider verification checks the interactions in the contract.
+- A narrow integration test exercises the actual dependency. Use it to verify behavior such as a database write.
 
-- **Narrow integration tests** exercise the boundary code against a test double (in-process fake or stub).
-- **Contract tests** guarantee that double matches the real service.
-
-Evidence: *"Using this combination of using narrow integration tests and contract tests, I can be confident of integrating against an external service without ever running tests against a real instance."* (https://martinfowler.com/bliki/IntegrationTest.html)
+Some sources call tests with doubles [narrow integration tests](https://martinfowler.com/bliki/IntegrationTest.html).
+Describe the boundary you exercised when you report the result.
 
 ## Mutation testing as a suite-quality probe
 
-Coverage % does not tell you whether assertions actually catch bugs. Mutation testing does.
+Mutation testing can expose weak assertions. Use it when a test’s ability to detect a defect remains unclear.
 
-**Mechanism.** Inject small AST mutations (operator swap, condition flip, value swap); run the suite; surviving mutants reveal weak assertions.
+1. Isolate a relevant mutation, such as a changed comparison operator.
+2. Run the affected suite against that mutation.
+3. Inspect surviving mutations for missing assertions, unreachable behavior, or equivalent results.
 
-```
-mutation_score = killed / (killed + surviving - equivalent)
-pr_gate := mutation_score(diff_lines) >= 80
-```
-
-**Cost.** Expensive. Scope to critical modules and changed lines per PR; full nightly.
+Use the repository’s existing thresholds. A score alone cannot prove correctness.
 
 Evidence: *"Mutation testing is a powerful technique that helps you find flaws in your test suite, not just in your production code… A mutation score of 100% signifies that the test was comprehensive."* (https://testrigor.com/blog/understanding-mutation-testing-a-comprehensive-guide)
 
@@ -187,19 +172,9 @@ Evidence: *"Automated accessibility testing cannot detect all issues… Tools ca
 
 ## Real-system gates vs mocks (reconciled)
 
-The corpus has two streams that look opposed:
-
-**Pro real systems at the gate.** Contract tests let you avoid an integration env yet keep the boundary honest (pactflow.io). Kent C. Dodds: *"Write tests. Not too many. Mostly integration."* E2E should be *"as little as possible mocking in place"* (https://kentcdodds.com/blog/the-testing-trophy-and-testing-classifications). Martin Fowler considers a *"mature QA in Production capability"* credible enough that *"there may be no end-to-end system testing done at all"* — but only when prod observability is strong (https://martinfowler.com/articles/practical-test-pyramid.html).
-
-**Pro mocks at the unit.** Harness explicitly says mock external dependencies and clocks for determinism (harness.io). Jest mocking guide argues for mocking via DI to *"force our unit under test to flow through different logical branches of the code – all without relying on any external systems"* (https://devblogs.microsoft.com/ise/jest-mocking-best-practices).
-
-**Reconciliation:**
-
-- Mocks belong at the **unit boundary** (own code, own pure logic).
-- Real systems belong at the **integration and pre-prod gates**.
-- **Contract tests** bridge the two so you never rely on a fake provider that diverges from reality.
-
-The user's stance — *"final validation must rely on real integration and end-to-end tests"* — is the right one. Mocks isolate; they do not validate.
+Use mocks only at unit-test I/O boundaries.
+Verify integrations with the real dependencies through the existing integration suite, end-to-end suite, or application.
+Report any remaining limitations. A contract fixture cannot establish current provider behavior.
 
 ## Hot takes worth adopting
 

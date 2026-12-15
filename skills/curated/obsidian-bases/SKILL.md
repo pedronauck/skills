@@ -110,10 +110,16 @@ filters:
         - file.inFolder("Required Reading")
 ```
 
-### Filter Operators
+### Operators
 
 | Operator | Description |
 |----------|-------------|
+| `+` | plus |
+| `-` | minus |
+| `*` | multiply |
+| `/` | divide |
+| `%` | modulo |
+| `( )` | parenthesis |
 | `==` | equals |
 | `!=` | not equal |
 | `>` | greater than |
@@ -327,6 +333,28 @@ Sort options depend on the property type:
 
 You can sort by any property including formulas (`formula.my_formula`), file properties (`file.mtime`), and note properties.
 
+## Custom Summary Formulas
+
+In a summary formula, `values` is the list of values for the mapped property across the view's results. The formula returns a single value. Define it by name in the top-level `summaries`, then map a displayed property to that name in the view's `summaries`.
+
+This table shows the mean size of Markdown files in its `file.size` footer, rounded to three decimal places.
+
+```yaml
+filters: 'file.ext == "md"'
+summaries:
+  mean_size: 'values.mean().round(3)'
+views:
+  - type: table
+    name: "Note sizes"
+    order:
+      - file.name
+      - file.size
+    summaries:
+      file.size: mean_size
+```
+
+If the footer is empty, check that the name in the view's `summaries` matches the top-level one.
+
 ## Default Summary Formulas
 
 | Name | Input Type | Description |
@@ -520,7 +548,14 @@ When embedded inline this way, the `this` keyword refers to the containing note,
 
 ### YAML Syntax Errors
 
-**Unquoted special characters**: Strings containing `:`, `{`, `}`, `[`, `]`, `,`, `&`, `*`, `#`, `?`, `|`, `-`, `<`, `>`, `=`, `%`, `@`, `` ` ``, `!` must be quoted.
+**Unquoted special characters**: A plain (unquoted) value fails to parse or silently changes when it:
+
+- contains `: ` (a colon and a space) or ends with `:`
+- contains ` #` (a space and a hash), which starts a comment, so `Draft #2` becomes `Draft`
+- is just `-`, `?` or `:`, or starts with `- `, `? ` or `: `
+- starts with one of `[`, `]`, `{`, `}`, `,`, `&`, `*`, `#`, `|`, `>`, `'`, `"`, `%`, `@`, `` ` ``, `!`
+
+The same characters in the middle of a value are fine: `Q&A`, `50%`, `x,y` and `a=b` all parse as plain text. When in doubt, quote the value.
 
 ```yaml
 # WRONG - colon in unquoted string

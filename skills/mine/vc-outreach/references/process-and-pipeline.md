@@ -46,7 +46,7 @@ Deadline design (Kevin Ryan, who raised $750M): a hard, dated term-sheet deadlin
 
 ## The weekly review (30–45 min, same slot; numeric triggers)
 
-1. Stage sort: anything in Contacted **>7 days** → follow-up scheduled now; Meeting Scheduled → deck send + calendar confirm queued.
+1. Stage sort: for contacts idle for more than 7 days, draft a follow-up. For scheduled meetings, prepare the deck and calendar confirmation. Queue or send these items only with explicit authorization.
 2. Every row: dated next step with an owner, or demote.
 3. Engagement sort (deck opens / data-room views): high engagement + no recent touch → personal email; **zero engagement 30 days → final nudge or Passed** (kept for next round).
 4. Same-pace check across tiers.

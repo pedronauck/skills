@@ -13,7 +13,7 @@
 - [Pattern 8 — Test names read as specifications](#pattern-8--test-names-read-as-specifications)
 - [Pattern 9 — Table-driven / parameterized for input variation](#pattern-9--table-driven--parameterized-for-input-variation)
 - [Pattern 10 — Build test data via factories and builders](#pattern-10--build-test-data-via-factories-and-builders)
-- [Pattern 11 — Mock at boundaries you do not control](#pattern-11--mock-at-boundaries-you-do-not-control)
+- [Pattern 11 — Mock only I/O in unit tests](#pattern-11--mock-only-io-in-unit-tests)
 - [Pattern 12 — Page Object Model is a tool, not a religion](#pattern-12--page-object-model-is-a-tool-not-a-religion)
 - [Test structure shapes](#test-structure-shapes)
 - [Test data tradeoffs](#test-data-tradeoffs)
@@ -195,18 +195,13 @@ user = aUser()
 
 **When to break it.** Trivially shaped data (a single int, a 2-field struct). A literal is clearer than indirection. Builders pay off at roughly five+ fields or when defaults need selective override.
 
-## Pattern 11 — Mock at boundaries you do not control
+## Pattern 11 — Mock only I/O in unit tests
 
-**Principle.** Mocking your own services freezes implementation. Mocking third parties stops their outages from flaking the suite.
+Keep application logic real. A unit test can supply an HTTP response and check how the adapter handles an error.
+Use the actual provider or application to verify integration behavior. State which boundary you exercised.
 
-**Evidence.**
-
-- Playwright: route-mock third-party endpoints; test against staging for the team's DB. (https://playwright.dev/docs/best-practices)
-- Cypress: *"Only test websites that you control."* Use `cy.request()` against the team's server for setup; stub OAuth. (https://docs.cypress.io/app/core-concepts/best-practices)
-- Pact: contract tests at the consumer / provider seam, not whole-stack. (https://docs.pact.io/consumer)
-- Kent C. Dodds (Testing Trophy): *"Write tests. Not too many. Mostly integration."* (https://kentcdodds.com/blog/the-testing-trophy-and-testing-classifications)
-
-**When to break it.** Never mock pure logic the team owns — call it directly.
+[Consumer contracts](https://docs.pact.io/consumer) can check agreed request and response shapes.
+They cannot verify a complete transaction or its side effects.
 
 ## Pattern 12 — Page Object Model is a tool, not a religion
 

@@ -1,18 +1,22 @@
 ---
 name: requirements-clarity
-description: Clarify ambiguous requirements through focused dialogue before implementation. Use when requirements are unclear, features are complex (>2 days), or involve cross-team coordination. Ask two core questions - Why? (YAGNI check) and Simpler? (KISS check) - to ensure clarity before coding.
+description: Use for an explicit requirements clarification interview. Resolve scope, constraints, and acceptance criteria. Offer scoring or a PRD only on request.
 ---
 
 # Requirements Clarity Skill
 
-## Description
+## Scope
 
-Automatically transforms vague requirements into actionable PRDs through systematic clarification with a 100-point scoring system.
+Use this skill only when the user requests requirements clarification. Project size and complexity alone do not trigger an interview.
+Use the conversation and project evidence first. Ask only about unresolved decisions that affect the requested outcome.
+Summarize the agreed scope, constraints, and acceptance criteria. Continue any authorized work.
 
+## Optional scored PRD
 
-## Instructions
+The remaining instructions apply only when the user explicitly requests a scored PRD.
+For other requests, use the gap analysis or rubric as needed. Do not require a score, a file, or approval.
 
-When invoked, detect vague requirements:
+For a scored PRD, identify gaps in the request.
 
 1. **Vague Feature Requests**
    - User says: "add login feature", "implement payment", "create dashboard"

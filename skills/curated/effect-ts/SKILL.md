@@ -1,16 +1,14 @@
 ---
 name: effect-ts
-description: Expert guide for writing Effect-TS code, including project setup, core principles, data modeling with Schema, error handling, and the Context.Tag service pattern. Use when writing, refactoring, or analyzing TypeScript code using the Effect library.
+description: "Write, refactor, or review TypeScript that uses the Effect library (Effect-TS). Covers Schema, typed errors, Context.Tag services, layers, and tests."
 allowed-tools: Read, Grep, Glob
 ---
 
-# Effect-TS Developer Guide
+# Effect-TS
 
-Guidelines, patterns, and best practices for Effect-TS in this project.
+## Reference documents
 
-## Reference Documents
-
-Read the relevant reference before writing code. `references/core-patterns.md` is the master index.
+Read the section for the affected API. Use `references/core-patterns.md` as an optional index.
 
 | Reference | Topics |
 |---|---|
@@ -90,8 +88,12 @@ export class NotFoundError extends Data.TaggedError("NotFoundError")<{
   id: string;
 }> {}
 
-// Recovery
-pipe(riskyOp, Effect.catchTag("NotFoundError", (e) => Effect.succeed(null)));
+// Only NotFoundError means absence. Preserve all other failures.
+pipe(
+  riskyOp,
+  Effect.map(Option.some),
+  Effect.catchTag("NotFoundError", () => Effect.succeed(Option.none()))
+);
 ```
 
 ### Pattern Matching (Mandatory for Tagged Unions)
@@ -183,35 +185,8 @@ it.effect("test", () => Effect.gen(function* () {
 Layer.provide(Postgres.layer({ url })) // Store in constant instead
 ```
 
-## Validation Checklist
+## Verification
 
-- [ ] Imports use `import * as Module from "effect/Module"`
-- [ ] `Effect.gen` for complex logic, `pipe` for linear, `Effect.fn` for public API
-- [ ] `Match` for all `_tag` branching with `Match.exhaustive`
-- [ ] Branded types for domain primitives (IDs, Emails)
-- [ ] Errors: `Data.TaggedError` (discrimination) or `Schema.TaggedError` (serializable)
-- [ ] No `any`/`unknown` in error channels, no type assertions
-- [ ] No try-catch in `Effect.gen` — use `Effect.exit`
-- [ ] `return yield*` for terminal effects (`Effect.fail`, `Effect.interrupt`)
-- [ ] Services: `Context.Tag` with static factory methods and `Effect.fn` tracing
-- [ ] Layers: `Layer.merge`/`Layer.provide`, parameterized layers in constants
-- [ ] Resources: `Effect.acquireRelease` or `Effect.scoped`
-- [ ] `Option` for nullable values, `Either` for sync success/failure
-- [ ] `Duration` for time values, `DateTime` for dates (not `Date`)
-- [ ] `BigDecimal` for financial/precise math, `Redacted` for secrets
-- [ ] `Data.struct`/`Data.Class` for structural equality, `HashSet` for sets
-- [ ] `Clock.currentTimeMillis` instead of `Date.now()`
-- [ ] Tests: `assert` from `@effect/vitest` (not `expect`) with `it.effect`
-- [ ] Run `pnpm run typecheck` and `pnpm run test`
-
-## Reference Implementation
-
-See `/packages/looper/src/data/api-client/api-client.ts` for Context.Tag service pattern.
-
-## Effect Solutions CLI
-
-```bash
-pnpm exec effect-solutions list              # List all topics
-pnpm exec effect-solutions show <slug...>    # Read topics
-pnpm exec effect-solutions search <term>     # Search by keyword
-```
+Check the changed behavior with the project’s type checks and affected tests.
+For a detailed review, use the relevant checks in [Quality and tooling](references/quality-tooling-and-resources.md).
+See the [complete service pattern](references/class-patterns.md#complete-service-pattern) for a worked example.

@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Keep sibling peer-review validator copies in sync.
-
 usage() {
   printf 'usage: %s --kind implementation|techspec --round N --path FILE\n' "$0" >&2
 }
@@ -57,11 +55,11 @@ if [[ ! -s "$path" ]]; then
   exit 1
 fi
 
-require_line() {
-  local pattern="$1"
-  local description="$2"
-  if ! grep -Eq "$pattern" "$path"; then
-    printf 'missing %s in %s\n' "$description" "$path" >&2
+require_field() {
+  local key="$1" value="$2"
+  if [[ $(grep -c "^$key:" <<< "$metadata") != 1 ]] ||
+     ! grep -Eq "^$key:[[:space:]]*${value}[[:space:]]*$" <<< "$metadata"; then
+    printf 'missing, duplicate or invalid %s in %s\n' "$key" "$path" >&2
     exit 1
   fi
 }
@@ -87,13 +85,29 @@ if [[ "$frontmatter_delimiter_count" -lt 2 ]]; then
   exit 1
 fi
 
+metadata=$(sed -n '1d; /^---$/q; p' "$path")
+
 section_body() {
   local heading="$1"
   awk -v heading="$heading" '
-    $0 == heading {in_section = 1; next}
-    in_section && /^# / {exit}
-    in_section {print}
+    NR == 1 {next}
+    !body {if ($0 == "---") body = 1; next}
+    /^# / {
+      sub(/[[:space:]]+$/, "")
+      in_section = ($0 == heading)
+      if (in_section) count++
+      next
+    }
+    in_section && /[^[:space:]]/ {found = 1; print}
+    END {if (count != 1 || !found) exit 1}
   ' "$path"
+}
+
+require_section() {
+  if ! section_body "$1" >/dev/null; then
+    printf 'missing, empty or duplicate section %s in %s\n' "$1" "$path" >&2
+    exit 1
+  fi
 }
 
 require_section_item_or_none() {
@@ -101,7 +115,7 @@ require_section_item_or_none() {
   local prefix="$2"
   local body
   body="$(section_body "$heading")"
-  if printf '%s\n' "$body" | grep -Eq '^[[:space:]]*None\.[[:space:]]*$'; then
+  if [[ "$body" =~ ^[[:space:]]*None\.[[:space:]]*$ ]]; then
     return
   fi
   if ! printf '%s\n' "$body" | grep -Eq "^## ${prefix}-[0-9][0-9][0-9][[:space:]]"; then
@@ -110,27 +124,42 @@ require_section_item_or_none() {
   fi
 }
 
-require_line '^schema_version:[[:space:]]*1[[:space:]]*$' 'schema_version: 1'
-require_line "^review_kind:[[:space:]]*$kind[[:space:]]*$" "review_kind: $kind"
-require_line "^round:[[:space:]]*$round[[:space:]]*$" "round: $round"
-require_line '^reviewer_runtime:[[:space:]]*[^[:space:]].*$' 'reviewer_runtime'
-require_line '^reviewer_model:[[:space:]]*[^[:space:]].*$' 'reviewer_model'
-require_line '^generated_at:[[:space:]]*[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:?[0-9]{2})[[:space:]]*$' 'generated_at ISO-8601 timestamp'
-require_line '^# Summary[[:space:]]*$' '# Summary'
-require_line '^# Blockers[[:space:]]*$' '# Blockers'
-require_line '^# Nits[[:space:]]*$' '# Nits'
-require_line '^# Evidence[[:space:]]*$' '# Evidence'
-require_line '^# Deferred Or Follow-Up[[:space:]]*$' '# Deferred Or Follow-Up'
+require_field schema_version 1
+require_field review_kind "$kind"
+require_field round "$round"
+require_field reviewer_runtime '[^[:space:]].*'
+require_field reviewer_model '[^[:space:]].*'
+require_field generated_at '[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:?[0-9]{2})'
+require_section '# Summary'
+require_section '# Blockers'
+require_section '# Nits'
+require_section '# Evidence'
+require_section '# Deferred Or Follow-Up'
 
 if [[ "$kind" == "implementation" ]]; then
-  require_line '^verdict:[[:space:]]*(SHIP|FIX_BEFORE_SHIP|REWORK)[[:space:]]*$' 'implementation verdict'
-  require_line '^# Risks[[:space:]]*$' '# Risks'
+  require_field verdict '(SHIP|FIX_BEFORE_SHIP|REWORK)'
+  require_section '# Risks'
   require_section_item_or_none '# Risks' 'R'
 else
-  require_line '^readiness:[[:space:]]*(READY|BLOCKED|NEEDS_REWORK)[[:space:]]*$' 'techspec readiness'
+  require_field readiness '(READY|BLOCKED|NEEDS_REWORK)'
 fi
 
 require_section_item_or_none '# Blockers' 'B'
 require_section_item_or_none '# Nits' 'N'
-require_absent '(^|[^[:alnum:]_])(TBD|TODO|PLACEHOLDER)([^[:alnum:]_]|$)' 'inline TBD/TODO/PLACEHOLDER text'
+blockers=$(section_body '# Blockers')
+if [[ "$kind" == techspec ]]; then
+  decision=$(sed -n 's/^readiness:[[:space:]]*//p' <<< "$metadata")
+else
+  decision=$(sed -n 's/^verdict:[[:space:]]*//p' <<< "$metadata")
+fi
+if [[ "$decision" =~ ^(READY|SHIP)[[:space:]]*$ && ! "$blockers" =~ ^[[:space:]]*None\.[[:space:]]*$ ]]; then
+  printf 'a positive verdict requires an empty blocker list in %s\n' "$path" >&2
+  exit 1
+fi
+if [[ "$decision" =~ ^BLOCKED[[:space:]]*$ ]] && ! grep -Eq '^## B-[0-9]{3}[[:space:]]' <<< "$blockers"; then
+  printf 'BLOCKED requires a blocker in %s\n' "$path" >&2
+  exit 1
+fi
+require_absent '(^|:[[:space:]]*|^## [BNR]-[0-9]{3} .* )[[:space:]]*(TBD|TODO|PLACEHOLDER)[.!]?[[:space:]]*$' 'empty field'
+require_absent '<(short title|one paragraph|one line|concrete change|spec section anchor or file path|why this blocks approval[^>]*)>|\{(round|reviewer_model|reviewer_runtime|findings_path)\}' 'template field'
 printf 'findings validation passed: %s\n' "$path"

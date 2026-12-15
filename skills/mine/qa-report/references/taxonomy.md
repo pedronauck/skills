@@ -64,7 +64,7 @@ Qualities no single journey owns:
 
 ## Using the taxonomy in planning
 
-After deriving scenarios from flows (routed at Step 3 of the SKILL):
+After deriving scenarios from flows:
 
 1. Sweep the five dimensions per journey in scope.
 2. For each dimension either (a) point at the scenario/charter that covers it, or (b) record a deliberate skip with reasoning in the cycle's notes.

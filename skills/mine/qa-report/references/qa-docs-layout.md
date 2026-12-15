@@ -81,9 +81,14 @@ For projects that accumulated per-round `qa/` trees, orphan bug files, a monolit
 1. **Inventory first.** List every location holding QA artifacts (old `qa/` dirs, archived task trees, external labs). Record the inventory in `README.md` under `## Adopted from`.
 2. **Migrate durable knowledge only:** journey definitions, still-relevant charters, and open/unresolved bugs. Historical verification reports and evidence stay where they are — indexed by path from `README.md`, never copied.
 3. **Grandfather unique ids; re-mint only colliding ones.** Counter ids from a healthy single tree (unique across the project, cited by existing reports, charters, and bugs) are kept as-is — each scenario or bug file keeps its old id and filename, and only ids minted from here on use the content-addressed format, so the counter stops being read and branches stop contending. Re-mint only ids that actually collide (per-round registries where one number names different artifacts in different rounds), recording the origin path and old id in the migrated file's `Origin:` field — old ids become aliases inside the file, never reused as registry ids.
-4. **Explode a legacy tracker into scenario files.** Run `python3 <qa-report-skill-dir>/scripts/explode_state.py <csv-path> <qa-docs-path>` — a bootstrap helper: reads the CSV, writes one `scenarios/<id>.md` per row (grandfathered id = filename, packed notes unfolded into body paragraphs), and touches nothing else. Validate the round trip: `materialize_state.py` must parse every produced file and report exactly the original row count. Then untrack the generated artifacts that stay behind (`git rm --cached <qa-docs-path>/state.csv`, evidence dirs) in the same adoption commit, so the gitignore block takes effect.
-5. **Seed net-new scenarios from the product, not from old test cases.** Derive files from journey flows (Step 3-4 of the SKILL). Old TC-* files describe checks, not scenarios; mine them for forgotten edge knowledge, then leave them behind.
-6. Old trees are then dead weight: recommend archival or deletion to the operator — do not maintain both systems. A README changelog section, if one accumulated, is closed the same way: move its entries into the adoption cycle's report and delete the section — cycle history lives in `reports/` from here on. Record the adoption (what moved, what was grandfathered or re-minted, what was untracked) in that report.
+4. Import a legacy CSV with `python3 <qa-report-skill-dir>/scripts/explode_state.py <csv-path> <qa-docs-path>`.
+   Preserve the original CSV separately. The exporter writes `<qa-docs-path>/state.csv`.
+   Resolve duplicate IDs and existing destinations before retrying. The importer keeps legacy IDs and expands packed notes.
+   Run `python3 <qa-report-skill-dir>/scripts/materialize_state.py <qa-docs-path>`.
+   Check the imported IDs, verdicts, and evidence against the source. Account for existing scenarios.
+   Untrack generated artifacts only with explicit authorization.
+5. **Seed net-new scenarios from the product, not from old test cases.** Derive files from journey flows. Old TC-* files describe checks, not scenarios; mine them for forgotten edge knowledge, then leave them behind.
+6. Record origins, ID changes, and any authorized archival in the adoption report. Preserve historical evidence and avoid parallel trackers.
 
 ## Evidence policy (lean by design)
 

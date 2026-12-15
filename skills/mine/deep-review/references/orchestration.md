@@ -46,9 +46,9 @@ Built-in lens text supplies the investigation focus; a custom key requires `lens
 
 ## Engines
 
-Native agents are the default fallback; use up to six concurrently, or the harness's smaller available limit. Read only the compact dispatch index/status, then send each pending row's prompt path. Use `fork_turns=none` when supported and preserve the selected model/effort. Avoid reloading the parent conversation and skill catalog as explicit task context. Each prompt contains the review contract and local submit command.
+Use the host's authorized worker mechanism. Limit concurrency to six or the host limit, whichever is lower. Read only the compact dispatch index/status, then send each pending row's prompt path. Use `fork_turns=none` when supported and preserve the selected model/effort. Avoid reloading the parent conversation and skill catalog as explicit task context. Each prompt contains the review contract and local submit command.
 
-For Workflow, feed only pending rows from the global status to the existing engine:
+For Workflow, pass one bounded batch of pending rows from global status to the engine.
 
 ```js
 export const meta = {name: 'deep-review-jobs', phases: [{title: 'Review'}]}

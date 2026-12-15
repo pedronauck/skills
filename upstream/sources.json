@@ -6,14 +6,15 @@
     {
       "path": "skills/curated/ai-sdk",
       "source": "vercel/ai",
-      "upstreamPath": "skills/use-ai-sdk",
+      "upstreamPath": "skills/ai-sdk",
       "upstreamName": "ai-sdk",
       "status": "verified",
       "evidence": [
-        "https://raw.githubusercontent.com/vercel/ai/HEAD/skills/use-ai-sdk/SKILL.md",
+        "https://github.com/vercel/ai/commit/d256624504aa3acb4b8fee0789b999809f2da7db",
+        "https://raw.githubusercontent.com/vercel/ai/HEAD/skills/ai-sdk/SKILL.md",
         "https://raw.githubusercontent.com/vercel/ai/4bbb1f67cd6a3907e613f798c2fcf71b48d4e471/skills/use-ai-sdk/SKILL.md"
       ],
-      "notes": "Historical upstream commit 4bbb1f67cd6a3907e613f798c2fcf71b48d4e471 SKILL.md is byte-for-byte identical to local. Current same upstream skill is substantially expanded; lineage certain.",
+      "notes": "Vercel renamed skills/use-ai-sdk to skills/ai-sdk in d2566245. The package name and repository stayed the same.",
       "localName": "ai-sdk"
     },
     {
@@ -96,7 +97,19 @@
         "https://www.skills.sh/softaworks/agent-toolkit/requirements-clarity"
       ],
       "notes": "Live upstream SKILL.md compared with local: 100.0% character similarity; 44 exact substantive lines. Same text.",
-      "localName": "requirements-clarity"
+      "localName": "requirements-clarity",
+      "replacements": [
+        {
+          "file": "SKILL.md",
+          "old": "description: Clarify ambiguous requirements through focused dialogue before implementation. Use when requirements are unclear, features are complex (>2 days), or involve cross-team coordination. Ask two core questions - Why? (YAGNI check) and Simpler? (KISS check) - to ensure clarity before coding.",
+          "new": "description: Use for an explicit requirements clarification interview. Resolve scope, constraints, and acceptance criteria. Offer scoring or a PRD only on request."
+        },
+        {
+          "file": "SKILL.md",
+          "old": "## Description\n\nAutomatically transforms vague requirements into actionable PRDs through systematic clarification with a 100-point scoring system.\n\n\n## Instructions\n\nWhen invoked, detect vague requirements:",
+          "new": "## Scope\n\nUse this skill only when the user requests requirements clarification. Project size and complexity alone do not trigger an interview.\nUse the conversation and project evidence first. Ask only about unresolved decisions that affect the requested outcome.\nSummarize the agreed scope, constraints, and acceptance criteria. Continue any authorized work.\n\n## Optional scored PRD\n\nThe remaining instructions apply only when the user explicitly requests a scored PRD.\nFor other requests, use the gap analysis or rubric as needed. Do not require a score, a file, or approval.\n\nFor a scored PRD, identify gaps in the request."
+        }
+      ]
     },
     {
       "path": "skills/curated/tauri-v2",
@@ -140,6 +153,41 @@
           "file": "SKILL.md",
           "old": "references/eval-guide.md",
           "new": "eval-guide.md"
+        },
+        {
+          "file": "SKILL.md",
+          "old": "description: \"Autonomously optimize any Claude Code skill by running it repeatedly, scoring outputs against binary evals, mutating the prompt, and keeping improvements. Based on Karpathy's autoresearch methodology. Use when: optimize this skill, improve this skill, run autoresearch on, make this skill better, self-improve skill, benchmark skill, eval my skill, run evals on. Outputs: an improved SKILL.md, a results log, and a changelog of every mutation tried.\"",
+          "new": "description: Use only when the user explicitly requests an autoresearch loop to optimize a skill. Compare prompt changes with a baseline using binary evals and a finite budget."
+        },
+        {
+          "file": "SKILL.md",
+          "old": "Most skills work about 70% of the time. The other 30% you get garbage. The fix isn't to rewrite the skill from scratch. It's to let an agent run it dozens of times, score every output, and tighten the prompt until that 30% disappears.",
+          "new": "Use this workflow only for an explicit request to run iterative optimization. A review, edit, or benchmark alone does not authorize mutations."
+        },
+        {
+          "file": "SKILL.md",
+          "old": "**STOP. Do not run any experiments until all fields below are confirmed with the user. Ask for any missing fields before proceeding.**",
+          "new": "Use the target, inputs, evals, and limits from the request. Resolve missing information from available evidence or the defaults below. Ask only about decisions that block a valid experiment."
+        },
+        {
+          "file": "SKILL.md",
+          "old": "6. **Budget cap** — Optional. Max number of experiment cycles before stopping. Default: no cap (runs until you stop it).",
+          "new": "6. **Budget cap** — Respect the requested limits on experiments, runs, time, and cost. Without a cycle limit, test one mutation after the baseline. Do not start a run that would exceed a limit."
+        },
+        {
+          "file": "SKILL.md",
+          "old": "**IMPORTANT:** After establishing baseline, confirm the score with the user before proceeding. If baseline is already 90%+, the skill may not need optimization — ask the user if they want to continue.",
+          "new": "With the baseline score, report any failure patterns. Stop if all checks pass or the budget does not permit another experiment."
+        },
+        {
+          "file": "SKILL.md",
+          "old": "This is the core autoresearch loop. Once started, run autonomously until stopped.",
+          "new": "Run experiments within the budget. Stop when any condition below applies."
+        },
+        {
+          "file": "SKILL.md",
+          "old": "**NEVER STOP.** Once the loop starts, do not pause to ask the user if you should continue. They may be away from the computer. Run autonomously until:\n- The user manually stops you\n- You hit the budget cap (if one was set)\n- You hit 95%+ pass rate for 3 consecutive experiments (diminishing returns)",
+          "new": "**Stop conditions**\n\n- The user stops the experiment.\n- The next experiment would exceed a budget limit.\n- Three consecutive experiments reach a pass rate of at least 95%.\n- The results support no further change."
         }
       ]
     },
@@ -167,8 +215,20 @@
         "https://raw.githubusercontent.com/upstash/context7/HEAD/skills/find-docs/SKILL.md",
         "https://github.com/upstash/context7/blob/d806b9fb/skills/find-docs/SKILL.md"
       ],
-      "notes": "Local alias context7; 93% line overlap with historical find-docs from d806b9fb. Header renamed locally. Current upstream fetched.",
-      "localName": "context7"
+      "notes": "The local name context7 preserves the historical alias for find-docs. Resolve ambiguity from project evidence. Verify answers when quota limits prevent lookup.",
+      "localName": "context7",
+      "replacements": [
+        {
+          "file": "SKILL.md",
+          "old": "For ambiguous queries, request clarification before proceeding with a best-guess match",
+          "new": "Resolve ambiguity from project imports, package versions, and the user's goal. Ask only if plausible matches would change the answer."
+        },
+        {
+          "file": "SKILL.md",
+          "old": "If they cannot or choose not to authenticate, answer from training knowledge and clearly note it may be outdated",
+          "new": "If authentication is unavailable, check the library's official documentation or installed source. Report any version-specific details that remain unverified."
+        }
+      ]
     },
     {
       "path": "skills/curated/documentation-writer",
@@ -373,7 +433,24 @@
         "https://raw.githubusercontent.com/vercel-labs/agent-skills/HEAD/skills/react-best-practices/SKILL.md"
       ],
       "notes": "Upstream SKILL.md fetched. Local line overlap 87%; source content inspected; local content may differ.",
-      "localName": "vercel-react-best-practices"
+      "localName": "vercel-react-best-practices",
+      "replacements": [
+        {
+          "file": "REFERENCE.md",
+          "old": "](./async-defer-await.md)",
+          "new": "](./rules/async-defer-await.md)"
+        },
+        {
+          "file": "REFERENCE.md",
+          "old": "](./async-cheap-condition-before-await.md)",
+          "new": "](./rules/async-cheap-condition-before-await.md)"
+        },
+        {
+          "file": "REFERENCE.md",
+          "old": "](./server-hoist-static-io.md)",
+          "new": "](./rules/server-hoist-static-io.md)"
+        }
+      ]
     },
     {
       "path": "skills/curated/verification-before-completion",
@@ -486,7 +563,14 @@
         "https://raw.githubusercontent.com/coreyhaines31/marketingskills/HEAD/skills/copywriting/SKILL.md"
       ],
       "notes": "Upstream body directly verified, 88.11% text similarity; upstream has evolved since local v1.0.0.",
-      "localName": "copywriting"
+      "localName": "copywriting",
+      "replacements": [
+        {
+          "file": "SKILL.md",
+          "old": "homepage, landing, pricing, feature",
+          "new": "homepage, landing page, pricing page, feature page"
+        }
+      ]
     },
     {
       "path": "skills/marketing/fundraising",
@@ -498,7 +582,7 @@
         "https://raw.githubusercontent.com/oldwinter/skills/HEAD/lenny-skills/fundraising/SKILL.md",
         "https://github.com/oldwinter/skills/commit/4de594e780"
       ],
-      "notes": "ORIGINAL VERIFIED, UPSTREAM REMOVED: oldwinter/skills commit 4de594e780 (2026-10-12) kept only 10 skills and deleted lenny-skills/fundraising. No installable same skill remains; local content is preserved and excluded from updates.",
+      "notes": "ORIGINAL VERIFIED, UPSTREAM REMOVED: oldwinter/skills commit 4de594e780 (2026-10-12) kept only 10 skills and deleted lenny-skills/fundraising. No installable same skill remains. The local adaptation preserves the full Fundraising Pack and references, narrows intake, and routes single tasks to available vc-* skills. It also works independently. The updater skips this retired package.",
       "localName": "fundraising"
     },
     {

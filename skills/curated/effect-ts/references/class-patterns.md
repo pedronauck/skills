@@ -747,7 +747,3 @@ Effect.gen(function* () {
   );
 });
 ```
-
-## Reference Implementation
-
-See `/packages/looper/src/data/api-client/api-client.ts` for a complete reference implementation of this pattern.

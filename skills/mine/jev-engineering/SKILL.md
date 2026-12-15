@@ -1,7 +1,6 @@
 ---
 name: jev-engineering
-description: >-
-  Design and build use cases, POCs and production systems with TypeSafe's Jev decision model (System One): choose a design mode and a use-case archetype, build decision state, write typed questions, combine Jev with generative models, durable workflows, retrieval and perception tools, aggregate and gate in code, keep failures and costs visible, evaluate and roll out; covers the jev-1.14 danger-zone features (images, Box, long context). Use when building anything with Jev, from a first POC to a product, or when reviewing an existing Jev integration. Ships dependency-free reference clients (TypeSafe API, OpenRouter Decisions, Vercel AI Gateway) and a POC skeleton. For primitives and live docs alone use TypeSafe's typesafe-ai skill; not for generic LLM prompting.
+description: "Design, build, review, or evaluate TypeSafe Jev (System One) decision workflows. Covers prototypes, production integration, typed questions, state, costs, and reliability. Use typesafe-ai for primitive API questions. Excludes generic prompting."
 ---
 
 # Jev Engineering

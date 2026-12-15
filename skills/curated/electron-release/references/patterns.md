@@ -1,27 +1,13 @@
 # Electron Production Build & Release Patterns
 
-This document provides enterprise-grade best practices for building, signing, releasing, and distributing Electron applications with emphasis on security, reliability, performance, and user trust.
-
-## Quick Reference
-
-1. **Build Configuration**: For electron-vite production config, bundle optimization, and pre-build checks.
-2. **Code Signing**: Platform-specific signing for Windows (EV certificates), macOS (Developer ID + notarization), and Linux (GPG).
-3. **Auto-Updates**: electron-updater configuration, staged rollouts, and update testing.
-4. **Release Workflows**: GitHub Actions CI/CD pipelines for multi-platform builds.
-5. **Distribution**: GitHub Releases, Cloudflare R2, or private server hosting.
-
-## Core Principles
-
-- **Security First**: All production builds must be code-signed; macOS builds must be notarized.
-- **Pre-Build Verification**: Always run `pnpm audit`, `pnpm run typecheck`, `pnpm run lint`, and `pnpm run test` before builds.
-- **Semantic Versioning**: Follow SemVer strictly (MAJOR.MINOR.PATCH).
-- **Staged Rollouts**: Release to a percentage of users first, then expand gradually.
+Use only the section for the current release step. Adapt commands to the repository's package manager, version, and CI triggers.
+Keep the production checks and publication boundaries in [the release guide](../SKILL.md).
 
 ## Build Strategy
 
 ### Pre-Build Checklist
 
-Before every production build:
+Example checks for a pnpm project with these scripts.
 
 1. Check dependencies for vulnerabilities: `pnpm audit`
 2. Verify code quality: `pnpm run typecheck && pnpm run lint`
@@ -39,7 +25,7 @@ Before every production build:
 - Disable source maps for distribution (ship separately if needed)
 - Use production-mode build flags
 
-### Target Bundle Sizes
+### Example bundle budgets
 
 | Component        | Target   |
 |------------------|----------|
@@ -50,13 +36,10 @@ Before every production build:
 
 ## Code Signing
 
-### Windows (EV Certificate Required)
+### Windows
 
-Microsoft requires Extended Validation (EV) certificates since June 2023.
-
-**Recommended**: Use cloud-based signing (DigiCert KeyLocker or Azure Trusted Signing).
-
-**Never use self-signed certificates for distribution.**
+Use the approved signing identity. Check the project's EV requirements and supported signing service.
+Examples include DigiCert KeyLocker and Azure Trusted Signing. Never distribute self-signed builds.
 
 #### Windows Configuration Example
 
@@ -189,7 +172,7 @@ export function installUpdate() {
 
 ### Staged Rollout Strategy
 
-Reduce risk by gradually rolling out updates:
+Example rollout schedule subject to release health and authorization.
 - Day 1: 10% of users
 - Day 2: 25% of users
 - Day 3: 50% of users
@@ -248,12 +231,14 @@ Before creating release tag:
 
 ### Creating a Release
 
+Use this example only for an authorized tag release. Verify HEAD, the remote, and the tag trigger first.
+
 ```bash
 git tag -a v1.2.3 -m "Release v1.2.3"
 git push origin v1.2.3
 ```
 
-GitHub Actions automatically handles:
+Check which steps the actual workflow performs.
 1. Building for Windows, macOS, Linux
 2. Code signing
 3. Notarization (macOS)
@@ -403,7 +388,7 @@ mainWindow.webContents.session.webRequest.onHeadersReceived((details, callback) 
 |-------|----------|
 | Auto-update not triggering | Verify `latest.yml` exists, check GitHub releases config |
 | Code signing fails | Renew certificate, verify fingerprint |
-| Windows SmartScreen warning | Distribute widely, file with Microsoft for reputation |
+| Windows SmartScreen warning | Verify signature, publisher, and artifact provenance before distribution |
 | macOS "cannot verify developer" | Re-notarize, check team ID and certificate |
 | Large app download | Analyze with `ANALYZE=true pnpm run build`, enable compression |
 | Blank screen in production | Use relative paths (`base: './'`), verify build output |
@@ -434,12 +419,12 @@ autoUpdater.logger.transports.file.level = "debug";
 
 ## Validation Checklist
 
-Before finishing a task involving Electron releases:
+For a production release, verify each target in scope.
 
 - [ ] Pre-build checks pass (audit, typecheck, lint, test)
 - [ ] Bundle sizes within targets
-- [ ] Code signing configured for all platforms
-- [ ] macOS notarization configured
+- [ ] Signatures verified on distributed artifacts
+- [ ] macOS notarization verified
 - [ ] Auto-update mechanism implemented and tested
 - [ ] Staged rollout strategy defined
 - [ ] Security checklist completed

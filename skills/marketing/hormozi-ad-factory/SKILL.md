@@ -1,43 +1,26 @@
 ---
 name: hormozi-ad-factory
-description: Generates 150-750+ ad variations using Alex Hormozi's combinatorial Hook x Meat x CTA framework. Triggers on requests to create ads, ad copy, ad scripts, marketing creatives, video ad scripts, ad hooks, CTAs, ad testing, ad scaling, or ad factories. Also triggers on mentions of Hormozi's ad method or combinatorial ad creation. Does not trigger for general copywriting, email marketing, landing pages, or non-advertising content.
+description: "Generate ad scripts, modular ad variants, and creative tests with Alex Hormozi’s Hook × Meat × CTA method."
 ---
 
 # Hormozi Ad Factory
 
-A systematic framework for generating 150-750+ unique ad variations from a single product or offer, based on Alex Hormozi's combinatorial ad creation method.
+Use the requested language. Default to Brazilian Portuguese for Portuguese speakers and English otherwise.
 
-## Core Concept
+## Scope
 
-Ads consist of three modular parts: **Hook**, **Meat**, and **CTA**. Instead of writing one ad at a time, generate each component independently, then combine them:
+- Reuse the offer, audience, platform, format, proof, and creative assets from the brief. Preserve the creator's voice.
+- Ask only for missing facts that change the output. For finished ads, establish what the product does and who needs it.
+- For exploratory ideas with little information, state assumptions and use placeholders for unknown facts.
+- Treat examples as patterns. Use evidence for results, testimonials, urgency, availability, discounts, and guarantees.
+- Deliver the requested components or complete ads in the requested quantity. Reserve the full matrix for batch work.
+- Publish, launch tests, or spend money only with explicit authorization for that action.
 
-- 50 Hooks x 3-5 Meats x 1-3 CTAs = **150 to 750 unique ads**
+For landing pages, email, and general copy, use the relevant writing workflow.
 
-This approach creates massive variety for testing, which is what wins at scale.
+## Hooks
 
-## Workflow
-
-Execute the following four steps in order. Before starting, gather context from the user.
-
-### Step 0: Gather Context
-
-Before generating any ad components, ask the user these questions (skip any the user has already answered):
-
-1. **Product/Offer**: What product, service, or offer is being advertised?
-2. **Target Audience**: Who is the ideal customer? (demographics, psychographics, pain points)
-3. **Platform**: Where will these ads run? (Instagram, YouTube, TikTok, Facebook, LinkedIn, Google)
-4. **Format**: Text ads, video scripts, carousel, or a mix?
-5. **Existing Assets**: Are there any past ads that performed well? Any organic content with strong engagement?
-6. **Competitor References**: Any competitor ads to draw inspiration from?
-7. **Unique Mechanism**: What makes this product/approach different from alternatives?
-8. **Key Results/Proof**: Specific numbers, testimonials, or case studies available?
-9. **Language**: Default to English. For Portuguese-speaking users, generate all content in Portuguese (BR) unless told otherwise.
-
-If the user provides minimal context, infer reasonable defaults and state the assumptions clearly before proceeding.
-
-### Step 1: Generate 50 Hooks
-
-Hooks are the first 1-3 seconds (video) or first line (text) of the ad. They stop the scroll and earn attention. Use these five sourcing methods to create variety:
+Use the opening line or first 1–3 seconds to earn attention. Adapt patterns from relevant sources without copying claims or wording.
 
 1. **Winning hooks from previous ads** — Adapt hooks from the user's past high-performing ads.
 2. **Hooks from organic content** — Pull hooks from the user's best-performing free content.
@@ -45,7 +28,7 @@ Hooks are the first 1-3 seconds (video) or first line (text) of the ad. They sto
 4. **Hooks from competitors' organic content** — Pull hooks from competitor top free content.
 5. **Platform ad libraries** — Use hooks found in Facebook Ad Library, TikTok Creative Center, etc.
 
-Distribute the 50 hooks across **awareness levels** to cover different audience segments:
+Choose awareness levels that fit the audience.
 
 | Level | Description | Hook Style |
 |-------|-------------|------------|
@@ -55,13 +38,12 @@ Distribute the 50 hooks across **awareness levels** to cover different audience 
 | Product-Aware | Knows the product, has not bought | Overcome objections, social proof, urgency |
 | Most Aware | Knows the product well, needs a push | Deals, bonuses, scarcity, direct offer |
 
-Default to a balanced spread (~10 hooks per level) unless the user specifies a focus.
+For a broad 50-hook batch, start with about 10 per level. For a focused brief, use the relevant levels only.
+See `references/hook-formulas.md` for formulas and examples.
 
-For hook formula templates and examples, read `references/hook-formulas.md`.
+## Meats
 
-### Step 2: Generate 3-5 Meats
-
-The meat is the body of the ad — it educates the audience on the offer, the product, the solution, or the problem. Generate one meat per format:
+Each meat is the ad body. Choose the format that supports the promise.
 
 1. **Demonstration** — Show the product/service in action. Best for product-aware audiences.
 2. **Testimonial** — Let customers tell the story. Best for solution-aware and product-aware audiences.
@@ -69,13 +51,12 @@ The meat is the body of the ad — it educates the audience on the offer, the pr
 4. **Story** — Tell a narrative (founder story, customer journey, transformation). Best for unaware and problem-aware audiences.
 5. **Faceless** — Text on screen, voiceover, b-roll, or screen recordings. Best for scaling without personal brand dependency.
 
-Each meat must be self-contained and work with any hook and any CTA.
+Keep each meat self-contained so compatible hooks and CTAs can share it.
+See `references/meat-formats.md` for structures and length guidance.
 
-For detailed meat structures and length guidelines, read `references/meat-formats.md`.
+## CTAs
 
-### Step 3: Generate 1-3 CTAs
-
-The CTA tells the viewer exactly what to do next. A strong CTA includes up to five elements:
+Choose the elements that help the viewer act.
 
 1. **What to do** — The specific action (click, comment, DM, sign up, buy)
 2. **How to do it** — The mechanic (click the link below, comment "X", tap the button)
@@ -83,19 +64,17 @@ The CTA tells the viewer exactly what to do next. A strong CTA includes up to fi
 4. **Why now** — Urgency or scarcity element
 5. **Risk reversal** — Remove the fear (free trial, money-back, no commitment)
 
-Not every CTA needs all five, but the best ones cover most of them.
+See `references/cta-templates.md` for examples by audience and offer.
 
-For CTA templates and examples, read `references/cta-templates.md`.
+## Batch assembly
 
-### Step 4: Assemble the Combinations
+For a full batch, 50 hooks × 3–5 meats × 1–3 CTAs gives 150–750 possible combinations.
+Separate this upper bound from the count of distinct, compatible ads.
 
-After generating all components, combine them into a matrix. Present the output as:
-
-1. **Summary table** showing total combinations (Hooks x Meats x CTAs)
-2. **Top 10-15 "golden" combinations** — the ones most likely to perform well based on audience-message fit, with rationale for each
-3. **Full component library** organized by type, for the user to mix and match
-
-For the full output format template, read `assets/output-template.md`.
+1. Check each proposed combination for a consistent promise, audience, format, and next action.
+2. Select candidates by audience fit. For a large batch, highlight 10–15 “golden” combinations with a rationale for testing each.
+3. Include the component library and counts for a matrix request. Adapt `assets/output-template.md` to the actual batch.
+4. For complete ads, deliver the assembled copy. Omit the library unless requested.
 
 ## Platform Adaptation
 
@@ -108,14 +87,6 @@ Adapt the format of each component based on the target platform:
 | **Carousel ads** (Instagram, LinkedIn) | Slide 1 | Slides 2-8 | Last slide |
 | **Short-form** (Twitter/X, Stories) | Single punchy line | 1-3 sentences max | Inline CTA |
 
-## Error Handling
-
-- **User provides no product info**: Do not generate ads. Ask for at minimum: product name, what it does, and who it is for.
-- **Vague audience**: Generate hooks for all five awareness levels with a balanced spread and note the assumption.
-- **Too many platforms**: Generate a single platform-agnostic set first, then offer to adapt for specific platforms.
-- **User wants fewer than 50 hooks**: Adjust proportionally but maintain the awareness-level distribution.
-- **User wants full ads, not components**: Generate the components first, then assemble the top 15 golden combinations as complete ready-to-use ads.
-
 ## Examples
 
 ### Example 1: SaaS Product
@@ -123,13 +94,13 @@ Adapt the format of each component based on the target platform:
 **User**: "Generate ads for my project management tool aimed at remote teams."
 
 **Process**:
-1. Clarify: pricing, key differentiator, existing testimonials, platform
-2. Generate 50 hooks across awareness levels (e.g., "Your remote team is wasting 5 hours/week in status meetings" for problem-aware)
-3. Generate 4 meats: demo walkthrough, customer testimonial, educational ("3 signs your PM tool is slowing you down"), founder story
-4. Generate 2 CTAs: free trial (risk reversal) + limited-time discount (urgency)
-5. Assemble 400 combinations, highlight top 15 golden ads
+1. Use existing pricing, platform, and testimonial evidence when available.
+2. For a full batch, generate 50 hooks across awareness levels. Use “Your remote team is wasting 5 hours/week in status meetings” only with supporting evidence.
+3. Select four meats if available, such as a demo, customer testimonial, educational piece, and founder story.
+4. Use a free trial and limited-time discount as two CTAs only if the offer includes both.
+5. This matrix has 400 possible combinations. For a broad test, highlight up to 15 compatible ads.
 
-### Example 2: Physical Product (Portuguese)
+### Example 2: Online Course (Portuguese)
 
 **User**: "Crie anuncios para meu curso de culinaria online para iniciantes."
 
@@ -145,6 +116,5 @@ Adapt the format of each component based on the target platform:
 **User**: "I need some ad ideas for my coaching business."
 
 **Process**:
-1. Ask: What type of coaching? Who is the target client? What platform? What is the offer/price point?
-2. Wait for answers before generating
-3. If user says "just give me something," state assumptions explicitly and proceed with a general framework
+1. For tailored ads, ask about the type of coaching and its audience if these details are missing.
+2. If the user wants general ideas, state assumptions and provide adaptable hooks. Leave prices and outcomes unspecified.

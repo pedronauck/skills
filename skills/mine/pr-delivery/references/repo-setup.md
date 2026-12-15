@@ -1,38 +1,53 @@
-# Adopting the PR standard in a repository
+# Adopt the PR standard
 
-Four pieces make a repository follow the standard. Each is owned by the repository after adoption; the copies in this skill are canonical, so improve them here first and resync.
+Use this guide only for a request to adopt or repair the standard.
+Compare each existing component with the requirements below. Preserve repository-specific checks and instructions.
+This skill owns the reusable assets. Each repository owns its installed copies.
 
-## 1. Template: `.github/PULL_REQUEST_TEMPLATE.md`
+## Template
 
-Start from `assets/PULL_REQUEST_TEMPLATE.md`. Keep the three headings `What & why`, `How you verified it`, and `Impact`, then make the guidance specific to the repository:
+Start with [the bundled template](../assets/PULL_REQUEST_TEMPLATE.md) when the repository lacks a template.
+Use `.github/PULL_REQUEST_TEMPLATE.md` for a new template.
+Keep the three shared sections and checklist items.
 
-- **How you verified it:** the repository's gate (`bun run verify`, CI-only policy, E2E command) and its screenshot requirements (viewports, themes, pages).
-- **Impact:** the surfaces this repository can break (schema, public URLs, tokens, MCP tools, tenancy, revenue numbers).
-- **Checklist:** the shared three boxes plus repository invariants that a reviewer must confirm.
+- **What & why** covers the change, cause, and issue link.
+- **How you verified it** names the repository checks, including any CI-only policy, and the required pages, viewports, and themes.
+- **Impact** identifies risks specific to this repository, such as tenancy, public URLs, schemas, tokens, MCP tools, or revenue figures.
 
-Write guidance as plain paragraphs, never HTML comments: the check rejects comments, so a leftover comment fails CI instead of hiding in the body. Every `##` heading becomes a required, nonempty section; add one (for example `Observability`) only when every PR must answer it. The title convention belongs in the commit/PR-title tooling, not in the template.
+Add repository invariants to the checklist. Add a `##` heading only when every PR needs that section.
+Use plain text for guidance. The check rejects HTML comments and empty sections.
 
-## 2. Check: `.github/scripts/check-pr-body.py` and `.github/workflows/pr-body.yml`
+## CI checks
 
-Copy `assets/check-pr-body.py` and `assets/pr-body.yml` unchanged. The script reads the required headings from the template, so it needs no per-repository edits, and the workflow runs its self-test before validating the PR. Release branches `release/v*` and Dependabot/Renovate are exempt, and the summary CodeRabbit appends between its auto-generated markers is ignored.
+Copy [the validator](../assets/check-pr-body.py) to `.github/scripts/check-pr-body.py` and [the workflow](../assets/pr-body.yml) to `.github/workflows/pr-body.yml`.
+Keep both assets unchanged for a new installation. For an existing installation, reconcile local differences before replacement.
 
-When the repository has commitlint but no PR-title check, add one in the repository's existing CI style: `printf '%s\n' "$PR_TITLE" | bunx --no-install commitlint` with `PR_TITLE: ${{ github.event.pull_request.title }}` on `pull_request` events.
+Run `python3 .github/scripts/check-pr-body.py --self-test`.
+The workflow runs the same tests before checking the PR against the repository template.
+Release branches under `release/v*`, Dependabot, and Renovate are exempt.
+The validator ignores CodeRabbit summaries between matching generated markers.
 
-## 3. Instructions: `CLAUDE.md` / `AGENTS.md`
+Keep title validation separate. If the repository uses commitlint without a PR title check, use the existing CI conventions.
+On `pull_request` events, set `PR_TITLE` from `${{ github.event.pull_request.title }}` in the step environment.
+Run `printf '%s\n' "$PR_TITLE" | bunx --no-install commitlint`.
 
-Replace any existing PR-delivery paragraph with a short routing section, and remove every instruction to use `gh pr create --attach` or GitHub uploads:
+## Repository instructions
+
+Use the canonical instruction file. Remove conflicting GitHub upload instructions.
+Keep project-specific verification and screenshot requirements that the template omits.
 
 ```markdown
-## Pull Requests
+## Pull requests
 
-Opening or updating a PR, handling its review or CI, or declaring PR work done: follow
-`pr-delivery`. Write the body from `.github/PULL_REQUEST_TEMPLATE.md`; the `PR body` check
-enforces it. UI changes ship screenshots of the real page hosted in the R2 evidence bucket
-through the skill's upload helper, never `gh --attach` or GitHub uploads.
+Use `pr-delivery` to open, update, or deliver PRs and address their CI and reviews.
+Follow the repository template. The `PR body` check enforces its sections.
+For UI changes, capture the running app with demo data.
+Use the skill's R2 helper. Never attach evidence to GitHub.
 ```
 
-Keep repository-specific screenshot or verification rules in that section when the template alone does not carry them.
+## Installation
 
-## 4. Skill
-
-Install with the repository's existing skills setup, for example `npx skills add pedronauck/skills/skills/mine --skill pr-delivery -y`, and commit the result with `skills-lock.json`. A repository whose published-surface rules forbid `.agents/` keeps only pieces 1–3 and relies on a user-level install.
+Use the project's skill installer. For example, run `npx skills add pedronauck/skills/skills/mine --skill pr-delivery -y`.
+Include the installation and `skills-lock.json` in the authorized change.
+If project policy excludes `.agents/`, use a user installation instead. Keep only the first three components in the project.
+Verify that the intended agent can discover the skill.

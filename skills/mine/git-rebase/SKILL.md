@@ -7,16 +7,40 @@ metadata:
   repository: https://github.com/pedronauck/skills
 ---
 
-# Git Rebase
+# Git rebase
 
-Carry out the requested rebase while preserving both sides' intended behavior and unrelated work. A rebase request does not by itself authorize squashing, dropping commits, changing global Git settings, or publishing a rewritten branch.
+Preserve both sides' intended behavior and unrelated work.
+A rebase alone does not authorize publication, global settings changes, or commit edits such as squash, reorder, or drop.
+Require explicit permission for `git restore`, `git stash`, `git reset`, `git checkout`, `git clean`, and `git rm`.
 
-1. Inspect status, current branch, target, and any in-progress rebase. Reuse a known target and current fetch evidence. Preserve dirty work; do not auto-stash, reset, checkout, clean, or stage unrelated paths. Use an isolated checkout when needed.
-2. Before starting a new rebase, record HEAD and keep a backup ref when rewriting valuable history. `bash <skill-dir>/scripts/pre-rebase-backup.sh` creates a backup for a clean branch without modifying tracked files. An existing verified backup needs no duplicate.
-3. Rebase onto the requested target directly by default. Use interactive/squash/reorder operations only when the user requested that history change; commit count is not a reason to squash. Consult `references/strategies.md` for an actual strategy decision.
-4. When conflicts occur, inspect the replayed commit, base, and both sides. During rebase, `ours` is the target plus commits already replayed; `theirs` is the commit being replayed. Trace changed APIs and preserve intended security, state, and compatibility contracts rather than accepting one side wholesale.
-5. Resolve the affected files, inspect their diff, stage only those resolved paths, then continue. Reuse valid observations for repeated conflicts. Do not add merge-history comments to production code or run a full suite after every file.
-6. At the completed rebase, inspect the resulting patch series/diff and run checks for affected behavior plus the project's required delivery gate. Tests that expose a regression require a production fix, not weaker assertions.
-7. Publish only when already authorized. Use `--force-with-lease` for a rewritten remote branch, and follow the project's current-head CI policy. If the lease fails, inspect the new remote commits; do not replace it with unconditional force.
+## Start or resume
 
-Use `references/resolution-patterns.md` for semantic conflicts and `references/troubleshooting.md` for diagnosed operational failures. Helpers live under this skill's actual `scripts/` path; `analyze-conflicts.sh`/`validate-merge.sh` are optional aids after checking their repository assumptions. They do not replace the owning tests or gate. Recovery that discards work still needs the repository's explicit permission; a backup ref is evidence, not permission to reset.
+Inspect `git status`, the branch, and the requested target. Reuse current fetch evidence.
+For authorized remote updates, record the remote branch SHA before the rebase.
+
+- **Active rebase** — Check the original target and paused step against the request. Resume only the requested operation. Never abort or skip another operation to start yours.
+- **New rebase** — Record HEAD. Reuse a verified backup or create one for valuable history.
+  On a clean branch, run `bash <skill-dir>/scripts/pre-rebase-backup.sh`. Preserve conflicting work in place.
+  Use `git rebase --no-autostash <target>` to prevent implicit stashing. Never move a branch in use by another worktree.
+- Preserve the commit sequence. Consult [strategies](references/strategies.md) for shared branches, repeated conflicts, or requested history edits.
+
+## Resolve conflicts
+
+1. Inspect the base and replayed commit. During rebase, `ours` includes the target and prior replays. `theirs` is the replayed commit.
+2. Use [index inspection and helpers](references/scripts-tools.md) for unmerged paths or missing sides.
+   Consult [semantic patterns](references/resolution-patterns.md) for API changes and [automatic resolution](references/automation.md) for strategy options.
+3. Preserve validation, state, and compatibility contracts. Reuse decisions while their assumptions hold. Keep merge history comments out of production code.
+4. Stage only resolved paths. Review `git diff --cached` before `git rebase --continue`.
+   For an empty change, verify whether the target already contains its behavior. Never skip a commit to bypass a conflict.
+
+Use [troubleshooting](references/troubleshooting.md) for operational failures. A backup does not authorize destructive recovery.
+
+## Verify the result
+
+Verify the new base, patch series, and unrelated work. Run affected tests and the repository's delivery gate.
+Avoid repeating the full suite per file. Fix production regressions without weakening tests.
+
+Publish only when authorized. For rewritten history, use `--force-with-lease=refs/heads/<branch>:<observed-remote-sha>`.
+Never refresh the expected SHA without reviewing the new commits.
+If the lease fails, inspect concurrent changes. Never force unconditionally.
+Verify required CI on the published head before declaring delivery.

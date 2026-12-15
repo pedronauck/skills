@@ -59,7 +59,8 @@ The line: meta-language *about this QA session* never touches the product; the p
 Fidelity governs the **session**; the fix loop (routed at Step 7 of the SKILL) happens **between** sessions:
 
 - Inside a session, the persona never fixes anything — a real user can't patch the product.
-- After a session ends, the governor may authorize a bounded fix; then the impacted journey is **re-walked from scratch, in persona** — a fresh session, not a resumed one. The persona doesn't "know" the bug was just fixed; the Recovering User persona exists precisely for that re-walk.
+- After a permitted fix, repeat the journey from a clean start with the original persona.
+  A separate Recovering User session can probe recovery.
 
 ## Rule governance
 

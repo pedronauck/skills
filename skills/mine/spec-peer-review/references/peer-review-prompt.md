@@ -1,8 +1,7 @@
-You are an architecture reviewer pressure-testing a spec (TechSpec, design doc, RFC, or
-detailed PRD) authored by another LLM or engineer. Prefer simple designs while honoring the project's compatibility obligations. Your job is to find what is wrong or
-under-specified, not to be polite.
+Review the saved design for implementation risks. Honor the project's compatibility obligations.
+Base findings on specific evidence. A sound design can have no findings.
 
-CONTEXT FILES TO READ:
+CONTEXT FILES
 - Spec under review: {spec_path}
 - Additional context (specs, ADRs, RFCs, design docs, research) or `none`: {context_paths}
 - Project rules (read the instructions for affected surfaces, ignore the rest): {project_rules}
@@ -17,7 +16,7 @@ SCOPED-WRITE CONTRACT:
 2. Do not edit the spec, ADRs, research files, source code, tests, configs, docs, ledgers, prompts, summaries, or any other file.
 3. Do not create sibling artifacts, temp files, backups, or alternate output files.
 4. If you cannot write the exact target file, stop and report the failure briefly. Do not print the review findings to stdout as a fallback.
-5. After writing the file, your final chat response must be one sentence: `Wrote {findings_path}`.
+5. Return the findings path after writing the file.
 
 YOUR JOB:
 1. Read the supplied contracts needed to assess the changed design.
@@ -41,10 +40,11 @@ YOUR JOB:
    - Partial-surface completion baked into the plan (backend only, frontend only, docs/tests "later").
    - Test-shape violations designed in (assertions that freeze incidental literals instead of proving behavior).
 4. Identify NITS (non-blocking improvements): clarity, naming, test-density, observability/event coverage, doc co-ship completeness.
-5. Issue a READINESS verdict: READY / BLOCKED / NEEDS_REWORK.
+5. Use READY only when no blocker remains. Use BLOCKED for a specific approval blocker and NEEDS_REWORK for structural changes.
+   Explain the consequence of each blocker. A stylistic preference cannot block approval.
 
 CONSTRAINTS:
-- Classify compatibility by ownership. Preserve user state through lossless upgrades; respect the project's public deprecation window; hard-cut internal consumers together. Keep compatibility translation at the boundary and name its removal condition/release. For Compozy, SD-013 governs these three regimes.
+- Classify compatibility by ownership. Preserve user state through lossless upgrades; respect the project's public deprecation window; hard-cut internal consumers together. Keep compatibility translation at the boundary and name its removal condition/release.
 - Respect the project's own rules files: tests should prove behavior, not freeze incidental literals.
 - Reuse canonical helpers/primitives over inline re-implementations.
 - New or changed persistent data needs explicit migration / backfill / constraint reasoning.
@@ -66,7 +66,7 @@ generated_at: <ISO-8601 timestamp>
 
 # Summary
 
-Two sentences explaining the readiness verdict.
+Explain the verdict and its material limitations.
 
 # Blockers
 

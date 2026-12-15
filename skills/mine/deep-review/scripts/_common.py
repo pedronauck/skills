@@ -188,7 +188,12 @@ def manifest_selected(manifest: dict) -> dict[str, dict]:
 
 # ---------- source freeze ----------
 
-def freeze_snapshot(repo: Path, out: Path) -> str:
+def git_fields(repo: Path, *args: str) -> list[str]:
+    """Read NUL-delimited Git fields without path quoting or newline conversion."""
+    return os.fsdecode(_git_bytes(repo, *args)).split("\0")[:-1]
+
+
+def freeze_snapshot(repo: Path, out: Path, *, staged: bool = False) -> str:
     """Fingerprint of the reviewed checkout: HEAD + tracked worktree delta +
     untracked file bytes, excluding review artifacts (.deep-review/ and <out>)."""
     excludes = [".deep-review"]
@@ -199,7 +204,10 @@ def freeze_snapshot(repo: Path, out: Path) -> str:
     digest.update(_git_text(repo, "rev-parse", "HEAD").encode())
     pathspec = [".", *[f":(exclude){item}" for item in dict.fromkeys(excludes)]]
     digest.update(_git_bytes(repo, "diff", "--binary", "HEAD", "--", *pathspec))
-    untracked = _git_text(repo, "ls-files", "--others", "--exclude-standard").splitlines()
+    if staged:
+        # Staging an existing edit changes the index without changing the worktree.
+        digest.update(_git_bytes(repo, "diff", "--cached", "--binary", "HEAD", "--", *pathspec))
+    untracked = git_fields(repo, "ls-files", "-z", "--others", "--exclude-standard")
     for path in sorted(untracked):
         if any(path == item or path.startswith(item + "/") for item in excludes):
             continue
@@ -217,11 +225,11 @@ def check_freeze(repo: Path, out: Path, stage: str, *, evidence: bool = True) ->
     expected = manifest.get("worktree_snapshot")
     if not expected:
         return [f"{stage}: manifest has no worktree_snapshot (rebuild the manifest)"]
-    actual = freeze_snapshot(repo, out)
+    actual = freeze_snapshot(repo, out, staged=manifest.get("mode") == "staged")
     if actual != expected:
         return [
             f"{stage}: source drifted — snapshot {actual[:12]} != manifest {expected[:12]}; "
-            "findings would anchor to stale lines. Commit/stash the drift or restart the round."
+            "findings would anchor to stale lines. Preserve the checkout. Verify the scope and run prepare_review.py with --refresh."
         ]
     if not evidence:
         return []

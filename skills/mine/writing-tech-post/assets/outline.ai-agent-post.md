@@ -38,7 +38,7 @@ In our recent [paper](LINK), we introduce [SYSTEM NAME] — [LOAD-BEARING SUMMAR
 
 ## Evaluation setup
 
-<!-- R3 — Named benchmark + baseline + methodology. -->
+<!-- For a launch, show the observed task, outcome, and limits. Use the benchmark table below for comparisons. -->
 
 [Cited benchmark — public (MLE-Bench-Lite, BrowseComp-Plus, Finance-Agent, PlanCraft, Workbench, SWE-Bench) or internal with documented composition.]
 
@@ -51,7 +51,7 @@ In our recent [paper](LINK), we introduce [SYSTEM NAME] — [LOAD-BEARING SUMMAR
 
 ## In-depth analysis (ablation)
 
-<!-- R4 + R5 — Decompose the headline gain. Publish negative findings as load-bearing. -->
+<!-- Include this section for causal attribution. Use an ablation or equivalent evidence. Report material negative findings. -->
 
 ### Component 1: [Named contribution]
 

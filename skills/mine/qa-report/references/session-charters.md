@@ -32,10 +32,10 @@ One file per charter at `<qa-docs-path>/charters/CH-<slug>.md` (template: `<qa-d
 
 ## Charter modes
 
-Pick the mode before writing the mission:
+Every mode uses the same six fields and one tour. Choose how to explore within that tour.
 
 - **Charter-with-tour (recommended default)** — mission constrained by one tour. *"As Marina (Mobile User) on slow 3G, run the Back-Button Tour through checkout — pressing back at every step must do something sensible."*
-- **Freestyle** — mission + persona + time-box only; improvise from what you observe. Use for brand-new surfaces where edges aren't understood yet.
+- **Freestyle** — improvise actions within the charter. Use for brand-new surfaces where edges aren't understood yet.
 - **Scenario-based** — walk a realistic end-to-end story in plain language. *"As Rui (Casual User) who got an email coupon: click through, sign in to a 6-month-dormant account, apply the coupon, complete a purchase."* Use to validate a journey under realistic conditions.
 - **Strategy-based** — apply one technique throughout (error guessing, state-transition probing). Use for input-heavy or stateful surfaces.
 - **Collaborative** — two personas pair on one surface; one drives, one proposes. Use for cross-domain features.
@@ -57,7 +57,7 @@ A **cycle** is one planned batch of sessions (a branch/PR pass, a release pass, 
 | Tier | Scope | Sessions | When |
 |---|---|---|---|
 | **Smoke** | 2-4 highest-value journeys, happy path + true end state | 30-min charters | After any deploy; daily cadence on active products |
-| **Targeted** | Journeys touched by the diff + 1 adjacent journey as canary | 30-60-min charters | Every branch/PR with user-visible change |
+| **Targeted** | Journeys touched by the diff and an adjacent canary for shared risks | 30-60-min charters | Every branch/PR with user-visible change |
 | **Full** | All P0+P1 journeys, every project persona covered | 60-90-min charters | Release candidates, migrations, big refactors |
 | **Sanity** | The fixed journey + 1 adjacent | 30-min charter | After a hotfix |
 
@@ -78,7 +78,7 @@ A session without a debrief is wasted exploration. When the box ends (written by
 
 1. Stop the timer — no "just one more thing".
 2. Write findings within 5 minutes, before surprises normalize.
-3. File bugs via the global bug registry (routed at Step 6 of the SKILL) — dedup first.
+3. File bugs via the global bug registry — dedup first.
 4. Update the settled scenarios' files.
 5. Suggest the next charter: what did this session not reach?
 6. Note candidate tours: an improvised pattern that found something is a catalog candidate.

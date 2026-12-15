@@ -91,9 +91,11 @@ MITO: copiar o roteiro do vídeo que bombou. REGRA: dê a SUA experiência — *
 
 ## Ideação com IA + planilha (engenharia reversa)
 
-**Prompt-template "100 ideias":** dê PERSONA ("aja como social media experiente, chamado Alfred"), MISSÃO (gerar N conteúdos em reels/carrossel/foto), TABELA com colunas [título | resumo do que fazer | intencionalidade ∈ {crescimento, objeção, conexão, autoridade}], + NICHO + OBJETIVO. Peça em **blocos de ~10** (limite de tokens). Aviso: a IA só traz resultado quando você **diz a ela o que dá resultado** no seu nicho. (Prompt pronto em `assets/prompts-ia.md`.)
+Use o prompt “Alfred” de `assets/prompts-ia.md` para gerar ideias por nicho, objetivo e intenção. Inclua exemplos do que funcionou no perfil.
 
-**Planilha + IA (engenharia reversa do próprio conteúdo):** mantenha planilha (link, headline, tamanho, curtidas, comentários, roteiro, ambiente), preenchida **30 dias após** publicar (para o dado não estar distorcido por viralização tardia). Jogue ≥30 posts no ChatGPT → ele aprende seu tom + o que dá certo → produz "com a sua cara". Sempre leia o roteiro em voz alta e devolva o final para a IA aprender.
+Para analisar posts anteriores, use a planilha e o prompt da seção 2 do mesmo arquivo.
+Compare publicações com o mesmo tempo de exposição. Considere o alcance tardio antes de concluir que um formato teve melhor resultado.
+Leia o roteiro em voz alta e ajuste o que não soa como você.
 
 ## Desbloqueio criativo + teoria das fases
 

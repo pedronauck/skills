@@ -47,15 +47,11 @@ interaction · applying a comment.
 - When a comment says "não segue o padrão" or "olhe nos outros módulos", open the equivalent
   production screen and copy its pattern exactly: header, tabs with counters, panels and tables.
   Say in the reply which one you followed.
-- Search the design-system catalog per widget (calendar, timeline, tree, stepper, number field,
-  toggle group, upload) before composing from primitives. Install the module or write down why not
-  (financeiro C1, C11).
+- Search the design system for the widget before composing primitives. Install a missing module only when authorized.
 - Mirror the sibling modules Pedro treats as the bar, which each project names in its
   `docs/design/prototyping.md`.
   Adapt them, don't copy them ("não é pra só copiar e colar", automacoes).
-- Allow minimal production changes, such as a prop, a slot or a container fix, and fix a shared
-  component at its root when the bug is there. A brief that forbids touching production forces
-  hand-made substitutes (always-on, admitted by the conductor).
+- Fix a shared component at its source when production edits are in scope. Otherwise, report the missing prop, slot, or container.
 - Never copy helpers locally to get around a guard. If a guard blocks a pure module the app already
   ships, propose narrowing the guard and tell Pedro early (financeiro).
 
@@ -173,9 +169,8 @@ tem space suficiente", "spacing mal feito", "jogado de qualquer jeito".
 
 ## Applying a comment
 
-- Read the comment as a pattern. Find every screen with the same structure and fix them all.
-- If the comment says the screen ignores the product's pattern, open that production screen first.
-- If it changes behavior (a new capability, linking an entity, a protocol version), update the
-  spec, `_uiux.md`, the ADRs or Q list, the stories and the tests, not only the draft.
-- Reply in the thread with the file, what changed, and a screenshot at the comment's viewport and
-  theme. Then resolve the thread. Approval belongs to Pedro.
+- Check all screens with the same structure. Apply the correction within the authorized scope.
+- If the comment identifies a product pattern, inspect the production screen first.
+- For approved behavior changes, update affected specs, decisions, stories, and tests within scope.
+- When authorized, reply with the changed file and a screenshot at the original viewport and theme.
+  Resolve the thread only within the same authorization. Pedro owns approval.

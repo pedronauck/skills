@@ -1,6 +1,6 @@
 ---
 name: electron-dev
-description: Expert guide for Electron development with Electron Vite and Electron Builder. Use when developing Electron applications, working with main/renderer processes, IPC communication, preload scripts, security configuration, native module handling, or build/distribution setup.
+description: "Build or debug Electron apps with Electron Vite. Covers main and renderer processes, IPC, preload scripts, security, and native modules. Use electron-builder for packaging."
 allowed-tools: Read, Grep, Glob
 ---
 

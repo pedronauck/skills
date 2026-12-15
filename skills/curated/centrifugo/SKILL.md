@@ -1,6 +1,6 @@
 ---
 name: centrifugo
-description: "Centrifugo real-time messaging server expert for WebSocket PUB/SUB, channel management, JWT authentication, event proxying, and horizontal scaling with Redis/NATS. Use when: centrifugo, centrifugal, real-time messaging, websocket pubsub, channel subscriptions, real-time notifications, live updates, presence, history recovery, server-sent events integration, real-time transport layer. Do not use for: general WebSocket programming without Centrifugo, Socket.IO, Pusher SDK, or other real-time frameworks."
+description: "Integrate Centrifugo or its Centrifugal clients. Covers channels, subscriptions, JWTs, proxies, presence, history recovery, and Redis or NATS scaling. Excludes unrelated WebSocket stacks."
 ---
 
 # Centrifugo Real-Time Messaging Integration

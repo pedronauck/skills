@@ -80,10 +80,10 @@ def tree_hash(path: Path) -> str:
 def skill_name(path: Path) -> str:
     text = path.read_text()
     match = re.match(r"\A---\r?\n(.*?)\r?\n---(?:\r?\n|$)", text, re.S)
-    name = re.search(r"^name:\s*(.*?)\s*$", match[1], re.M) if match else None
-    if not name:
-        raise SyncError(f"Missing frontmatter name: {path}")
-    value = name[1]
+    names = re.findall(r"^name:[ \t]*(.*)$", match[1], re.M) if match else []
+    if len(names) != 1 or not names[0].strip():
+        raise SyncError(f"Expected one frontmatter name in {path}")
+    value = names[0].strip()
     if value.startswith('"'):
         try:
             return json.loads(value)
@@ -199,6 +199,8 @@ def stage_skill(entry, version: str, staging: Path):
             file.write_text(content.replace(replacement["old"], replacement["new"]))
         elif replacement["new"] not in content:
             raise SyncError(f"Replacement no longer matches upstream: {entry['path']}/{replacement['file']}")
+    if skill_name(skill / "SKILL.md") != local_name:
+        raise SyncError(f"Published skill name mismatch for {entry['path']}. Expected {local_name!r}.")
     return skill, record
 
 
@@ -340,7 +342,7 @@ def run_command(root: Path, args):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("status", "check", "update"))
+    parser.add_argument("command", choices=("status", "check", "update", "check-names"))
     parser.add_argument("--skill", action="append", default=[], help="Skill folder name or full skills/bucket/name; repeatable")
     parser.add_argument("--bucket", action="append", choices=BUCKETS, default=[])
     parser.add_argument("--bootstrap", action="store_true", help="Adopt previously unmanaged copies, preserving backups")
@@ -350,6 +352,13 @@ def main(argv=None):
     lock_fd = None
     mutex = ROOT / ".tmp/upstream-skills/update.lock"
     try:
+        if args.command == "check-names":
+            for bucket in ("mine", "curated", "marketing"):
+                for path in (ROOT / "skills" / bucket).glob("*/SKILL.md"):
+                    name = skill_name(path)
+                    if name != path.parent.name:
+                        raise SyncError(f"Expected name {path.parent.name!r} in {path}. Found {name!r}.")
+            return 0
         if args.command == "update":
             mutex = safe_path(ROOT, ".tmp/upstream-skills/update.lock")
             mutex.parent.mkdir(parents=True, exist_ok=True)

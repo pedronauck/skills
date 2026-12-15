@@ -9,34 +9,26 @@
 - [Principle 4 — Test observable behavior, not implementation](#principle-4--test-observable-behavior-not-implementation)
 - [Principle 5 — Coverage is a flashlight, not a target](#principle-5--coverage-is-a-flashlight-not-a-target)
 - [Principle 6 — Declare the test boundary explicitly](#principle-6--declare-the-test-boundary-explicitly)
-- [Principle 7 — Micro and macro, never only one](#principle-7--micro-and-macro-never-only-one)
+- [Principle 7 — Distinct risks at different layers](#principle-7--distinct-risks-at-different-layers)
 - [The pyramid vs trophy debate is mostly semantic noise](#the-pyramid-vs-trophy-debate-is-mostly-semantic-noise)
 - [Placement decision tree](#placement-decision-tree)
-- [Test header template](#test-header-template)
-- [Delete tests aggressively](#delete-tests-aggressively)
+- [Preserve regression coverage](#preserve-regression-coverage)
 - [Sources](#sources)
 
 ## Premise
 
-Most bad tests are placement failures — wrong layer, wrong invariant, wrong boundary — not assertion failures. Before any line of test code, the author answers three questions:
-
-1. What invariant am I protecting?
-2. What is the lowest layer that can fail when this invariant breaks?
-3. Is the risk-weighted cost of this bug high enough to justify the test plus its lifetime maintenance?
-
-If any answer is fuzzy, do not write the test. Sharpen the answer first.
+Before you change a test, identify its invariant, owning layer, and canonical suite.
+Reuse the existing suite and check for missing coverage before you add a case.
 
 ## Principle 1 — Name the invariant before opening a test file
 
-Force a one-sentence invariant before any test code. Example invariants:
+Describe the expected behavior in concrete terms. Examples include the following invariants.
 
 - "`invoice.total` never exceeds the sum of line-item subtotals after discounts and taxes."
 - "A successful `POST /refund` reduces the customer's stored balance by exactly the refund amount."
 - "The login screen rejects any input that does not contain `@` with the message `Enter a valid email`."
 
-A fuzzy invariant ("the form works", "the discount applies correctly") guarantees a fuzzy test. The skill rejects test creation until the invariant fits one sentence with concrete nouns.
-
-The user's project doctrine (CLAUDE.md, MOST_CRITICAL section) requires this explicitly: *"Before adding, moving, or expanding any test, identify the invariant, the owning layer, and the existing canonical suite for that layer."*
+Replace vague goals such as "the form works" with an observable outcome.
 
 ## Principle 2 — Push every test to the lowest layer that can detect the failure
 
@@ -49,7 +41,8 @@ The user's project doctrine (CLAUDE.md, MOST_CRITICAL section) requires this exp
 > "I delete high-level tests that are already covered on a lower level… Beware of the sunk cost fallacy and hit the delete key."
 > — same source
 
-Operational rule: when a higher-layer test fires *and* no lower-layer test catches the same defect, that is a placement bug. Write the lower-layer test, verify it fails for the same reason, and delete the higher-layer test unless it covers additional behavior the lower layer cannot reach (e.g., wiring across processes).
+If a higher layer detects a failure, identify the lowest layer that can reproduce the same cause.
+Keep checks for distinct behavior, such as process wiring or persistence.
 
 ## Principle 3 — Risk × likelihood drives effort
 
@@ -59,7 +52,8 @@ Operational rule: when a higher-layer test fires *and* no lower-layer test catch
 > "Not all features in a software system are equally important or risky… Prioritization ensures you're testing what's most likely to fail and what would cause the most damage if anything fails."
 > — same source
 
-Score every candidate test on two axes: probability of bug × blast radius if shipped. Below a threshold, skip or absorb into a broader smoke test. Above it, the test must live at the *narrowest* owning layer. Some code legitimately has no tests — the highest-leverage placement decision is sometimes "do not write this test."
+Use the likelihood and impact of a failure to prioritize missing coverage.
+Add a test only if it detects a relevant failure that the existing checks miss.
 
 ## Principle 4 — Test observable behavior, not implementation
 
@@ -85,19 +79,16 @@ Reject any test whose name reads "calls method X" or "passes Y to internal helpe
 > "No test is inherently useful just because it exists."
 > — Artem Zakharchenko, *The True Purpose of Testing* (https://www.epicweb.dev/the-true-purpose-of-testing)
 
-Use coverage to *find dark code*, not to score quality. For each uncovered region, decide "test or delete" — do not pad with assertion-free tests. Use mutation testing on the critical modules to measure suite *strength* rather than presence:
-
-```
-mutation_score = killed_mutants / (killed + surviving - equivalent)
-gate := mutation_score(critical_modules) >= 80
-```
+Use coverage to find untested paths. Check whether those paths need protection.
+If an assertion looks weak, reproduce a known defect or use a targeted mutation in isolation.
+Apply the project’s existing thresholds.
 
 ## Principle 6 — Declare the test boundary explicitly
 
 > "Automated tests rarely involve your entire system… There's often a place where you draw the line. The boundary."
 > — Artem Zakharchenko, *What is a test boundary* (https://www.epicweb.dev/what-is-a-test-boundary)
 
-Each test file (or `describe` block) names what is inside the boundary and what is outside. Implicit boundaries breed duplicate or contradictory tests across layers. The template:
+When suite ownership is unclear, document the boundary in the project’s usual format. Here is an optional example.
 
 ```
 // Suite boundary
@@ -106,14 +97,13 @@ Each test file (or `describe` block) names what is inside the boundary and what 
 // Invariant: discount never exceeds the configured cap
 ```
 
-This single comment block resolves about 80% of "why does this test cover that?" arguments.
-
-## Principle 7 — Micro and macro, never only one
+## Principle 7 — Distinct risks at different layers
 
 > "Most teams focus only on macro-level testing, which usually results in multiple issues in production… when item prices in production are negative or show an unexpected number of decimals, order creation breaks."
 > — Thoughtworks, *Seven guiding principles in testing* (https://www.thoughtworks.com/en-us/insights/blog/testing/seven-guiding-principles-testing)
 
-Every feature ships with at least one micro test (a property / boundary / edge case) **and** one macro test (a real user flow). If only one feels affordable, the invariants are not yet sharp enough.
+A calculator test can check the discount cap. A checkout flow can verify that the server stores the discounted total.
+Use both layers when both risks apply. Reuse existing checks for each invariant.
 
 ## The pyramid vs trophy debate is mostly semantic noise
 
@@ -138,42 +128,22 @@ Important caveat from Dodds himself: he restricts the Trophy framing to *single-
 
 ## Placement decision tree
 
-```
-1. What is the invariant? (one sentence, concrete nouns)
-2. Can a pure-function unit test fail when the invariant breaks?
-     YES → unit test owns it. STOP.
-     NO  → go to 3.
-3. Can a service / module test (real internals, mocked external boundaries)
-   fail when the invariant breaks?
-     YES → integration (sociable) test owns it. STOP.
-     NO  → go to 4.
-4. Does the invariant require crossing a process / network / browser boundary?
-     YES → route-level or E2E test owns it. STOP.
-     NO  → the invariant is mis-stated; return to step 1.
-```
+| Behavior to verify | Owning suite |
+| --- | --- |
+| Calculation or local decision | Unit tests with independent expected results |
+| Adapter response handling | Unit tests with fixtures at the I/O boundary |
+| Database constraints or transactions | Integration tests against the supported database |
+| Routing, serialization, or middleware | Integration tests through the actual request path |
+| Interaction across screens | Existing end-to-end suite or the application |
 
-Always pick the earliest STOP. The higher you go, the slower the feedback and the wider the failure surface.
+Use the first applicable layer that can detect the failure. Verify integration claims through the real boundary.
 
-## Test header template
+## Preserve regression coverage
 
-Every test file leads with a four-line header. It costs ten seconds and prevents most boundary disputes:
-
-```
-// Suite: <one short name>
-// Invariant: <one sentence>
-// Boundary IN: <what this suite is responsible for>
-// Boundary OUT: <what is owned by another suite, with path>
-```
-
-## Delete tests aggressively
-
-The sunk-cost fallacy is real in test suites. A redundant or implementation-coupled test is a maintenance tax with no benefit. When:
-
-- The same invariant is asserted at a lower layer, OR
-- The test fails on every refactor unrelated to its invariant, OR
-- The test is permanently skipped or quarantined without an owner,
-
-delete it. Fowler is explicit: *"Beware of the sunk cost fallacy and hit the delete key."* (https://martinfowler.com/articles/practical-test-pyramid.html)
+Before you remove a duplicate test, confirm that the retained suite detects the same failure.
+Preserve distinct wiring, recovery, and integration checks.
+Repair brittle assertions against the public contract.
+Investigate skipped tests before you retire coverage. A missing owner alone does not justify removal.
 
 ## Sources
 

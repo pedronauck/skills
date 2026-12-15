@@ -143,10 +143,10 @@ When the harness exposes the ReportFindings tool, call it once after review.md i
 
 ## Verdict rule
 
-Derive after Step 4's merge from open **defects only**; advisories never change the verdict:
+After merging, derive the verdict from open defects. Include unreviewed open defects from earlier rounds. Advisories never affect the verdict.
 
 - **SHIP** — no Critical or Major defect is open; Minor defects and every advisory ship as follow-ups. With `--spec`, the Spec conformance section must also be complete with zero open parity violations.
 - **FIX_BEFORE_SHIP** — at least one Critical/Major defect is open, and remediation is local: the change's shape is right and each defect names a bounded fix.
 - **REWORK** — defects show structural failure needing redesign: a parity violation the implementation approach cannot express, one root cause across ≥3 cohorts, or a Critical whose fix rewrites the change's core. REWORK always carries a named rationale; otherwise FIX_BEFORE_SHIP is the ceiling.
 
-The verdict lands in review.md, state.json, and the final message. render_review.py derives SHIP / FIX_BEFORE_SHIP from defects with round status new or duplicate and accepts REWORK only through `--rework "<rationale>"` backed by structural defects.
+The verdict lands in review.md, state.json, and the final message. render_review.py derives SHIP / FIX_BEFORE_SHIP from new, duplicate, and previously open defects outside the current selection and accepts REWORK only through `--rework "<rationale>"` backed by structural defects.

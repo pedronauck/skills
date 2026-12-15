@@ -253,7 +253,8 @@ def result_contract(lane: str) -> str:
         '"defects":[], "advisories":[], "suppressions":[], '
         '"coverage":{"hunks":[["H-id","clear or reported"]], '
         '"rules":[["R-id","compliant or violated or not-applicable","evidence note"]]}}. '
-        'Every assigned hunk/rule needs an explicit assessment; do not infer success from absence. '
+        'Assess each assigned hunk and rule. Use reported for a finding at that anchor. '
+        'Give each rule an evidence note. Cite violated rule IDs in findings or suppressions. '
         'When required_assessment is true, also fill assessment with status "complete" and a nonblank note '
         'describing the investigation and its evidence; an untouched template cannot complete a sweep or a job without hunks. '
         f'Findings go in {classes}. Each finding has file, line (integer), in_diff (boolean), '
@@ -330,6 +331,14 @@ def materialize_jobs(repo: Path, out: Path, max_files: int | None = None, max_li
     skill_digest = hashlib.sha256()
     for file in sorted([*Path(__file__).parent.glob("*.py"), *ASSETS_DIR.glob("*.md"), *ASSETS_DIR.glob("*.json")]):
         skill_digest.update(file.name.encode() + file.read_bytes())
+    state = read_json(out / "state.json") if (out / "state.json").is_file() else {}
+    prior_by_file = {}
+    for fp, row in state.get("ledger", {}).items():
+        if row["status"] in {"open", "dismissed"}:
+            prior_by_file.setdefault(row["file"], []).append({
+                "fingerprint": fp, "file": row["file"], "title": row["title"], "status": row["status"],
+                "result_kind": row.get("result_kind", "defect"), "category": row.get("category"),
+            })
     for label, kind, lane, item in specs:
         files = list(selected) if lane == "sweep" else item["files"]
         key = item.get("key") if lane == "sweep" else None
@@ -351,6 +360,10 @@ def materialize_jobs(repo: Path, out: Path, max_files: int | None = None, max_li
                "output": rel(out / "agents" / f"{label}.json", repo)}
         if lane == "sweep":
             job["anchor_hunks"] = owned_hunks({"files": files}, selected)
+        job["prior_findings"] = [
+            row for path in files for row in prior_by_file.get(path, [])
+            if lane == "sweep" or row["result_kind"] == ("defect" if lane == "defect" else "advisory")
+        ]
         job["job_digest"] = hashlib.sha256(json.dumps(job, sort_keys=True).encode()).hexdigest()
         write_json(repo / job["contract"], job)
         template = {"job_digest": job["job_digest"], "summary": "", "defects": [], "advisories": [], "suppressions": [],
@@ -367,7 +380,7 @@ def materialize_jobs(repo: Path, out: Path, max_files: int | None = None, max_li
         jobs.append(job)
     # The dispatch index stays small: complete contracts live once in per-job files.
     # Canonical consumers still receive ownership/rules, without context and source text duplication.
-    index = [{k: v for k, v in j.items() if k not in {"rules", "context", "files", "lens", "hypothesis"}} for j in jobs]
+    index = [{k: v for k, v in j.items() if k not in {"rules", "context", "files", "lens", "hypothesis", "prior_findings"}} for j in jobs]
     payload = {"protocol": "compact-v1", "skill_digest": skill_digest.hexdigest(), "limits": limits, "jobs": index}
     payload["input_hashes"] = {name: hashlib.sha256((out / name).read_bytes()).hexdigest()
                              for name in ("manifest.json", "knowledge.json", "rules.json", "plan.json", "context-pack.md", "review-context.json")

@@ -17,7 +17,7 @@ One file per scenario is also what keeps the tree **merge-safe** when parallel b
 
 ## File format
 
-One file per **scenario** — a persona-visible behavior derived from a journey flow (Step 3 of the SKILL), not a feature, not a test case — at `<qa-docs-path>/scenarios/<id>.md` (template: `<qa-docs-path>/templates/scenario.md`, seed: `assets/scenario-template.md`):
+One file per **scenario** — a persona-visible behavior derived from a journey flow, not a feature, not a test case — at `<qa-docs-path>/scenarios/<id>.md` (template: `<qa-docs-path>/templates/scenario.md`, seed: `assets/scenario-template.md`):
 
 ```markdown
 ---
@@ -76,7 +76,7 @@ The discipline that keeps the directory greppable and merges clean:
 | `untested` | Planned; no session has walked it yet (or the surface changed since the last verdict) |
 | `pass` | Walked by the assigned persona; expected observable confirmed with evidence |
 | `fail` | Walked; expected observable not met; `bug_ids` MUST be non-empty |
-| `blocked-verify` | Only completable by a human (real payment, external email, SMS, OAuth with real account) |
+| `blocked-verify` | Missing prerequisite or human-only verification. Record the exact gap. |
 | `blocked-decision` | Needs a human product/design decision before it can pass (see fix-loop governor) |
 | `skipped` | Deliberately out of this cycle's scope; reasoning in the body |
 
@@ -85,20 +85,25 @@ The discipline that keeps the directory greppable and merges clean:
 | Value | Meaning |
 |---|---|
 | *(empty)* | No fix needed |
-| `pending` | Bug filed, fix not yet applied |
-| `fixed` | Fix applied; `fix_commits` MUST carry the SHA |
+| `pending` | The bug remains open. The fix is missing, local, or needs more work. |
+| `fixed` | A commit contains the fix. Record its real SHA in `fix_commits`. |
 | `deferred` | Consciously postponed; reasoning in the body |
 
-`retest_status` — only meaningful when `fix_status` is `fixed`:
+`retest_status` records the outcome of the retest.
 
 | Value | Meaning |
 |---|---|
-| *(empty)* | No retest needed |
-| `pending` | Fixed but not yet re-walked |
-| `pass` | Re-walked under the same persona/journey; observable confirmed |
-| `fail` | Regressed on retest; reopen the bug |
+| *(empty)* | No retest result to record |
+| `pending` | A committed fix awaits a retest. Keep the bug open. |
+| `pass` | The original persona confirmed the committed fix on the same journey. Requires `fix_status: fixed`. |
+| `fail` | Reopen the bug. Set `qa_status: fail` and `fix_status: pending` or `deferred`. Explain a deferral in the body. |
 
-A scenario is only *done* for a cycle when `qa_status` is terminal (`pass`/`blocked-*`/`skipped`) AND any `fixed` bug has `retest_status: pass`.
+If a local patch passes, record the replay as provisional evidence in the report.
+Keep the bug open with `qa_status: fail` and `fix_status: pending`.
+Keep any previous `retest_status: fail`. Otherwise, leave `retest_status` empty.
+Preserve prior commit history. Never create a commit solely for the tracker.
+
+A closed report can include unresolved failures. A scenario is only *done* for a cycle when `qa_status` is terminal (`pass`/`blocked-*`/`skipped`) AND any `fixed` bug has `retest_status: pass`.
 
 ## Id minting
 
@@ -136,7 +141,7 @@ Why this format merges clean, and the one case that still needs a hand:
 - **Different scenarios** → different files → no contention, ever.
 - **Same scenario, different fields** (one branch sets `qa_status`, the other edits the body) → git auto-merges: one field per line.
 - **Same scenario, same field** (two branches settled the same verdict) → a one-file conflict; keep the field values whose `last_report` is most recent, and keep both reports' history.
-- **Same behavior, two slugs** (parallel planners worded it differently) → not a git conflict, so it must be hunted: the post-merge reconciliation in Step 1 of the SKILL folds the newer file into the older id, merges verdicts by `last_report` recency, updates references, and deletes the duplicate.
+- **Same behavior, two slugs** (parallel planners worded it differently) → not a git conflict, so it must be hunted: the post-merge reconciliation in the planning guide folds the newer file into the older id, merges verdicts by `last_report` recency, updates references, and deletes the duplicate.
 
 ## Anti-patterns
 

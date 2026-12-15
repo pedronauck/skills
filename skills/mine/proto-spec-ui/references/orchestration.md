@@ -1,32 +1,28 @@
 # Orchestrating a spec prototype
 
-Pedro usually asks a conductor session to "orquestrar/conduzir" several agents. The rules below
-reflect what he accepted and what he had to correct.
+Use these instructions for authorized delegation. The conductor owns integration, visual QA, and presentation.
 
 ## Models and effort
 
 - Use the model and effort Pedro names, per agent, and confirm it in the session status. If a pass
   ran at a different effort, say so.
-- When he names none, use Opus High for prototype lanes and Sonnet High for research subagents. The
-  campanhas round 1 on Fable Medium was rejected wholesale and redone on Opus High.
+- When Pedro names no model, follow the host and project defaults. Respect runtime availability and permission limits.
 
 ## Research
 
-- Before any lane edits a file, run research subagents in parallel by area. The areas are: the
-  product's own repo (components, sibling modules), the design-system catalog (for example
-  reui-blocks/BnUI), Inspo, Savee, Dribbble, and any reference Pedro named (AffectUI, Linear, a
-  screenshot).
+- For a new design, split independent research by area when parallel work is authorized.
+  Prioritize sibling modules, the project’s component catalog, and any references Pedro names.
+  Use external examples from Inspo, Savee, or Dribbble when a design question remains.
 - Capture the real sibling screens and keep them for the side-by-side gate.
 - Read every reference image yourself. Treat it as the bar for craft and richness, not as a layout
   to copy.
 - Each subagent returns decisions, not links: "screen → component → why → path or URL →
   screenshot". For external references, add the top ideas worth stealing per component.
-- Show visual candidates to Pedro as Proto References boards: `proto refs push <manifest>`, one
-  board per category, then `proto refs answers <board>` to read his picks. Never build an HTML
-  gallery or a markdown page of images for him to pick from, and never answer a board for him.
-- Write the result to `research-<lane>.md` (or the spec's `_uiux.md`). `_uiux.md` describes a
-  visualization per kind of information. If it says "plain table" or a table home, rewrite it
-  before the lanes start.
+- When Pedro requests a choice, use Proto References boards and the authorized gallery workflow.
+  Use `proto refs push <manifest>` for one board per category and `proto refs answers <board>` for his choices.
+  Never answer a board for him.
+- Share the visualization map with each lane. Reuse existing research or the spec's `_uiux.md`.
+  Flag conflicts with approved design decisions before changing the spec.
 
 ## Lanes
 
@@ -42,8 +38,7 @@ reflect what he accepted and what he had to correct.
   - the gallery-structure rules from `SKILL.md`;
   - the viewport and theme to judge by;
   - "Done = these states render in both themes and `proto check` is clean".
-- **Never write a brief that forbids touching production views.** Allow minimal prop, slot and
-  container changes.
+- State which production files each worker may edit. Limit authorized changes to the necessary prop, slot, or container.
 - **Workers run only `proto check --json` and `proto flow coverage --json`.** No lint, test,
   build, doctor, `proto dev`, screenshots, `bun install` or the repo's `verify`. They don't commit.
   Pedro has asked "porque ele tá rodando lint e test se eu falei pra só rodar no final?" more than
@@ -51,37 +46,33 @@ reflect what he accepted and what he had to correct.
 - **The conductor integrates and runs the final gates once.** Those are `proto check`, typecheck,
   lint, format, doctor and build. Then the conductor captures and opens every state and sends
   defects back as a second round before Pedro sees anything.
-- **Hard limits.** Compozy caps active children (5). Queue the lanes instead of failing them. If a
-  worker stops mid-task, another finishes its scope; never leave threads half-applied.
-- **Run independent reviews in parallel.** Pedro asks "porque isso não rodou em paralelo?" when
-  they run in sequence.
+- Respect the host’s active worker limit. Queue remaining work or finish it directly.
+  Reassign unfinished work only after the previous worker stops.
 
 ## Independent review
 
-- After the lanes, run a reviewer (Opus High) with the screenshots before showing Pedro. Give it
-  the visual bar, the sibling captures and his standing comments. It catches blockers such as
-  unreadable columns, truncated names and broken states. Fix them, then show Pedro.
+Use an independent reviewer when the request or project requires one and delegation is authorized.
+Compare screenshots with sibling captures, the visual requirements, and Pedro’s standing comments.
+Correct unreadable columns, truncated names, and broken states before presentation.
 
 ## Showing Pedro
 
 - Start the gallery on the project's documented port, in a visible terminal. Never start a second
-  gallery on a port already serving him. Lanes use other ports.
+  gallery on a port already serving him. Workers use the shared gallery.
 - Send direct links per screen and state. Answer "em que pé?" with what is already live.
 - If an agent is still editing the same worktree, warn that the gallery will change under him and
   that comments he makes now still count.
 
 ## Comment rounds
 
-- Pull the threads with `proto comments list --json` (open by default; `--status resolved` for
-  history), then run `proto-apply-comments`.
-- Split threads by screen across workers with disjoint files. Brief them that each comment is a
-  pattern to sweep.
-- Workers don't use the comments CLI. The conductor answers each thread after checking the change
-  at the comment's viewport, with a screenshot.
+- Read open threads with `proto comments list --json`. Use `--status resolved` for history.
+  Use `proto-apply-comments` when available or follow the project’s comment workflow.
+- Split independent changes by screen with disjoint file ownership. Check the pattern across all affected screens in scope.
+- Workers do not use the comments CLI. The conductor verifies the viewport and theme before any authorized reply or resolution.
+  Include a screenshot with the reply.
 - After the round, report which comments became spec changes, and ask any open product question in
   `Q1 - a)` form.
-- Mark the prototype approved only when Pedro says so, after integration and commit, because
-  approval records the commit.
+- Pedro owns approval. Follow the [gallery procedure](../SKILL.md#gallery-procedure) for commit authorization and approval records.
 
 ## Handoff to implementation
 
@@ -89,7 +80,6 @@ reflect what he accepted and what he had to correct.
   resolved comment.
 - Implementation lanes reuse the prototype's components (they were born as production components)
   and confirm on the real route with real data that each state appears.
-- A parity reviewer compares prototype and real screen state by state. It counts divergences, and
-  any high-severity one blocks.
+- Compare the prototype and real screen state by state. Resolve high-severity differences before claiming parity.
 - Every UI capability gets its API or MCP twin and role checks when the project requires it.
 - The PR carries before/after screenshots in light and dark, regenerated after the last fix.

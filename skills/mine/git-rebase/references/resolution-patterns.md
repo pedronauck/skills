@@ -67,10 +67,7 @@ return User.fromProfile(profile);
 **Action**: Inspect why the target removed it and where its consumers moved. Preserve required behavior through the current design; do not resurrect intentionally retired internals or remove a still-supported public contract.
 
 ```javascript
-// Main deleted some logging
-// You kept it in your feature
-// DECISION: If logging is useful, keep it
-// If it was debug code, you can delete it too
-
-// Resolve from the current contract and deletion rationale
+// The target moved audit logging into shared middleware.
+// Verify that the feature still emits the required event exactly once.
+// Preserve the event contract without restoring a duplicate logger.
 ```

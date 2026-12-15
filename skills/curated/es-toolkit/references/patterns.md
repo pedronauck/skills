@@ -1,13 +1,6 @@
 # es-toolkit Patterns and Best Practices
 
-This document contains comprehensive patterns and best practices for using the es-toolkit utility library in this project.
-
-## Core Principles
-
-- **MANDATORY**: Always use `es-toolkit` instead of custom implementations or native methods
-- **NEVER** implement custom utility functions that es-toolkit already provides
-- **ALWAYS** check es-toolkit documentation before writing utility code
-- **PREFER** es-toolkit over native methods for consistency and performance
+Apply these examples within the project's utility policy. Preserve the behavior of existing callers.
 
 ## Import Patterns
 
@@ -19,9 +12,6 @@ import { compact } from "es-toolkit/array";
 import { merge, clone } from "es-toolkit/object";
 import { trim } from "es-toolkit/string";
 import { invariant } from "es-toolkit/util";
-
-// Bad: Import from root (larger bundle)
-import { compact } from "es-toolkit";
 ```
 
 ## Common Use Cases
@@ -53,7 +43,7 @@ import { merge, mergeWith, clone, cloneDeep, pick, omit } from "es-toolkit/objec
 
 // Deep merge objects
 const merged = merge({}, obj1, obj2);
-const merged = mergeWith({}, obj1, obj2, customizer);
+const customized = mergeWith({}, obj1, obj2, customizer);
 
 // Clone objects
 const cloned = clone(obj); // shallow clone
@@ -91,7 +81,7 @@ const memoized = memoize(fn);
 
 ## When to Use es-toolkit
 
-### Always Use es-toolkit For:
+### Available replacements
 
 - **Array operations**: `compact`, `head`, `last`, `take`, `drop`, `uniq`, `chunk`, `flatten`
 - **Object operations**: `merge`, `mergeWith`, `clone`, `cloneDeep`, `pick`, `omit`
@@ -106,29 +96,14 @@ const memoized = memoize(fn);
 - Operations where native performance is sufficient and es-toolkit doesn't add value
 - Operations that are already optimized in the runtime (e.g., `Array.map`, `Array.filter` for simple cases)
 
-## Migration Checklist
+## Migration checks
 
-When refactoring existing code:
-
-- [ ] Replace custom merge functions with `merge`/`mergeWith`
-- [ ] Replace `array[0]` with `head(array)`
-- [ ] Replace `array[array.length - 1]` with `last(array)`
-- [ ] Replace `.filter(Boolean)` with `compact()`
-- [ ] Replace spread operators for deep merging with `merge`
-- [ ] Replace custom clone functions with `clone`/`cloneDeep`
-- [ ] Replace `.trim()` with `trim` from es-toolkit
-- [ ] Replace custom debounce/throttle with es-toolkit versions
-- [ ] Replace `throw new Error()` assertions with `invariant()`
-
-## Validation Checklist
-
-Before finishing a task involving utility functions:
-
-- [ ] Check that es-toolkit is used instead of custom implementations
-- [ ] Verify imports are from specific modules (e.g., `es-toolkit/array`)
-- [ ] Ensure no custom merge/clone functions exist
-- [ ] Ensure no native array indexing for first/last elements
-- [ ] Run type checks (`pnpm run typecheck`) and tests (`pnpm run test`)
+- Compare empty input, missing values, and return types before changing indexing or trimming.
+- For filtering, check whether callers need to retain `0`, `false`, or empty strings.
+- Distinguish shallow copies from deep merges. Check mutation, nested keys, arrays, and object identity.
+- For debounce and throttle, preserve timing, cancellation, and cleanup behavior.
+- Keep the error type and message required by callers.
+- Run the project's type checks and affected tests. Limit replacements to the requested scope.
 
 ## Documentation
 

@@ -132,7 +132,7 @@ def render_walkthrough(repo: Path, out: Path) -> None:
     counts = manifest["counts"]
     lines.extend(["", "## Estimated code review effort", "", f"🎯 {effort} ({label}) | ⏱️ ~{minutes} minutes", "", "## Review details", "",
                   f"- **Scope**: {manifest['base'][:8]} → {manifest['head'][:8]} ({manifest.get('mode', 'full')} round {manifest['round']})",
-                  f"- **Files**: {counts['selected']} selected · {counts['ignored']} ignored · {counts['skipped']} skipped",
+                  f"- **Files**: {counts['selected']} selected · {counts['ignored']} ignored · {counts['skipped']} skipped · {counts.get('carried', 0)} carried",
                   f"- **Posture**: assertive · **Mode**: {context.get('mode', 'native')}",
                   f"- **Rubric**: {', '.join(s['source'] for s in registry['sources'] if s['status'] == 'applied')}",
                   f"- **Linters**: {', '.join(l['name'] + ': ' + l['status'] for l in context['linters']) or 'unavailable (none detected)'}"])

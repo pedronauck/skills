@@ -1,6 +1,7 @@
 # XState Store Patterns and Best Practices
 
-This document provides comprehensive patterns and code examples for working with @xstate/store.
+These examples target existing integrations that provide `@xstate/store/react`.
+Check installed exports before copying an example. For Store v4, use the `xstate-store` skill and `@xstate/store-react`.
 
 ## Table of Contents
 

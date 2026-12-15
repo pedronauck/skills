@@ -1,14 +1,6 @@
 ---
 name: electron-builder
-description: |
-  Comprehensive guide for electron-builder (v26.x) packaging, code signing, auto-updates,
-  and release workflows. Use when: (1) configuring electron-builder builds (electron-builder.yml
-  or config.js/ts), (2) setting up macOS/Windows code signing or notarization, (3) implementing
-  auto-updates with electron-updater, (4) publishing to GitHub Releases, S3, or generic servers,
-  (5) configuring platform targets (NSIS, DMG, AppImage, Snap, PKG, MSI), (6) working with
-  build hooks (beforePack, afterSign, afterAllArtifactBuild), or (7) using the programmatic API.
-  Triggers on: electron-builder, electron-updater, code signing, notarize, NSIS, DMG, AppImage,
-  auto-update, publish releases, build hooks, electron packaging, electron distribution.
+description: "Configure or debug electron-builder v26 targets (NSIS, DMG, AppImage), build hooks, signing, notarization, publish providers, and electron-updater. Use electron-release for the full release pipeline."
 ---
 
 # electron-builder
@@ -18,7 +10,7 @@ Repo: https://github.com/electron-userland/electron-builder
 
 ## Quick Start
 
-Install:
+Use the project’s package manager for setup. These examples use pnpm.
 ```bash
 pnpm add electron-builder -D
 pnpm add electron-updater  # If using auto-updates
@@ -44,15 +36,15 @@ publish:
   provider: github
 ```
 
-Build scripts in `package.json`:
+For local verification, set `--publish never`. Inspect wrappers and hooks for separate uploads before running a build.
+The following `package.json` scripts build artifacts for inspection.
 ```json
 {
   "scripts": {
-    "build:mac": "electron-builder --mac",
-    "build:win": "electron-builder --win",
-    "build:linux": "electron-builder --linux",
-    "build:all": "electron-builder -mwl",
-    "release": "electron-builder --publish always"
+    "build:mac": "electron-builder --mac --publish never",
+    "build:win": "electron-builder --win --publish never",
+    "build:linux": "electron-builder --linux --publish never",
+    "build:all": "electron-builder -mwl --publish never"
   }
 }
 ```
@@ -60,13 +52,12 @@ Build scripts in `package.json`:
 ## CLI Reference
 
 ```bash
-electron-builder                    # Build for current platform
-electron-builder -mwl              # Build for all platforms
-electron-builder --mac dmg         # macOS DMG only
-electron-builder --win nsis:ia32   # Windows NSIS 32-bit
-electron-builder --linux deb tar.xz
-electron-builder --dir             # Unpacked dir (test builds)
-electron-builder -p always         # Build and publish
+electron-builder --publish never                     # Current platform
+electron-builder -mwl --publish never                # All platforms
+electron-builder --mac dmg --publish never           # macOS DMG
+electron-builder --win nsis:ia32 --publish never     # Windows NSIS 32-bit
+electron-builder --linux deb tar.xz --publish never
+electron-builder --dir --publish never               # Unpacked directory
 
 # Architecture flags
 --x64  --ia32  --armv7l  --arm64  --universal
@@ -75,9 +66,6 @@ electron-builder -p always         # Build and publish
 -c.extraMetadata.foo=bar
 -c.mac.identity=null
 -c.nsis.unicode=false
-
-# Publish existing artifacts
-electron-builder publish -f dist/*.exe -c electron-builder.yml
 ```
 
 Publish flag values: `onTag` | `onTagOrDraft` | `always` | `never`
@@ -224,6 +212,15 @@ For staged rollouts, custom updater instances, private repos, dev testing:
 See [references/auto-update.md](references/auto-update.md)
 
 ## Publishing
+
+Publish only within explicit authorization. Verify the commit, channel, and release target before any upload.
+Use `electron-release` for the full release workflow when available.
+
+```bash
+# Authorized release only. Choose one operation.
+electron-builder --publish always
+electron-builder publish -f dist/*.exe -c electron-builder.yml
+```
 
 ### Quick GitHub Releases setup
 ```yaml

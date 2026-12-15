@@ -10,18 +10,24 @@ GitHub rejects `APPROVE`/`REQUEST_CHANGES` on a PR authored by the authenticated
 AUTHOR=$(gh api repos/$R/pulls/$N --jq .user.login); ME=$(gh api user --jq .login)
 ```
 
-Same login means `event=COMMENT`. For a bot/machine user, `request_changes_workflow: true` permits `REQUEST_CHANGES` only when Critical/Major **defects** are open. Advisories never change the event.
+Default to `EVENT=COMMENT`, including SHIP. Keep COMMENT when the reviewer is the author.
+Only a separate bot or machine reviewer with `request_changes_workflow: true` can request changes for open Critical or Major defects.
+Never infer approval authority from a SHIP verdict. Verify the remote PR head against the reviewed commit before publishing.
 
 ## 1. Upsert the walkthrough comment
 
 One comment per PR, edited in place through its marker:
 
 ```bash
-CID=$(gh api repos/$R/issues/$N/comments --paginate \
-  --jq '[.[] | select(.body | contains("<!-- deep-review:walkthrough -->"))][0].id')
-# absent → create; present → edit
-gh api repos/$R/issues/$N/comments -F body=@"$OUT/walkthrough.md"
-gh api repos/$R/issues/comments/$CID -X PATCH -F body=@"$OUT/walkthrough.md"
+set -euo pipefail
+IDS=$(gh api "repos/$R/issues/$N/comments" --paginate \
+  --jq '.[] | select(.body | contains("<!-- deep-review:walkthrough -->")) | [.user.login, .id] | @tsv')
+CID=$(awk -v me="$ME" '$1 == me {print $2; exit}' <<< "$IDS")
+if [[ -n "$CID" ]]; then
+  gh api "repos/$R/issues/comments/$CID" -X PATCH -F body=@"$OUT/walkthrough.md"
+else
+  gh api "repos/$R/issues/$N/comments" -F body=@"$OUT/walkthrough.md"
+fi
 ```
 
 ## 2. Anchor defects and advisories
@@ -49,7 +55,9 @@ More than 75 inline comments means multiple submissions of at most 75. The first
 
 ## 4. Resolve prior-round comments
 
-For each prior defect/advisory marked `resolved`, prepend the resolution while preserving the original body:
+For each `resolved` result, verify the fix against the prior cause and the current evidence.
+Check for a reworded finding before posting a resolution. Never infer a fix from a title change.
+Edit only the reviewer's own comments. Preserve the original body and skip an existing resolution marker.
 
 ```bash
 gh api repos/$R/pulls/comments/$COMMENT_ID -X PATCH \

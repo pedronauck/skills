@@ -224,7 +224,7 @@ def run_one(repo: Path, out: Path, job: dict, args) -> dict:
             say(f"PASS {label} attempt={attempt}")
             return result("pass", exit_code=exit_code)
         streams = stdout_path.read_text(encoding="utf-8", errors="replace") + stderr_path.read_text(encoding="utf-8", errors="replace")
-        blocked_on = next((pattern for pattern in args.block_on if pattern in streams), None)
+        blocked_on = launch_error or next((pattern for pattern in args.block_on if pattern in streams), None)
         if blocked_on:
             STOP_REASON.setdefault("reason", blocked_on)
             STOP_REASON.setdefault("label", label)
@@ -232,7 +232,7 @@ def run_one(repo: Path, out: Path, job: dict, args) -> dict:
             say(f"BLOCKED {label} pattern={blocked_on}")
             return result("blocked", exit_code=exit_code, error=blocked_on)
         runtime_error = (f"runner timeout after {args.timeout_min}m" if timed_out else
-                         launch_error or (f"command exit {exit_code}" if exit_code != 0 else ""))
+                         (f"command exit {exit_code}" if exit_code != 0 else ""))
         last_error = "\n".join([error for error in [runtime_error, *errors] if error])
         say(f"{'RETRY' if attempt < args.attempts else 'INVALID'} {label} attempt={attempt} reason={last_error}")
     return result("fail", exit_code=exit_code, error=last_error)
@@ -342,6 +342,7 @@ def main() -> int:
 
     def write_status(mode: str, rows: list[dict], **extra) -> None:
         atomic_write_json(status_path, {"mode": mode, "jobs": rows, "started_at": started_at,
+                                      "freeze_check_skipped": args.no_freeze_check,
                                       "finished_at": timestamp(),
                                       "elapsed_seconds": round(time.monotonic() - started, 6), **extra})
 

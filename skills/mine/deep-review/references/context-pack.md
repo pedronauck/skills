@@ -10,7 +10,10 @@ Instruction discovery checks root and ancestors of selected paths, including AGE
 
 ## Decision file
 
-Copy `decisions.template.json` to `decisions.json`, edit semantic fields and pass it to preparation. Preserve `scope_fingerprint`, `source_fingerprints` and row fingerprints: these bind decisions to the current selection and source bytes. Refreshed templates carry newly discovered reference fingerprints, prior decisions and additional fields. Copy the updated template for the next stage and edit pending entries; do not rewrite boilerplate or invent fingerprints.
+For a new round, initialize `decisions.json` from `decisions.template.json`. On resume, compile the existing decision file first.
+Preserve `scope_fingerprint`, `source_fingerprints`, and row fingerprints. These bind decisions to selection and source bytes.
+Each new template includes discovered references, compiled decisions, and extra fields.
+Merge edits made since compilation before saving the next stage. Edit pending decisions only. Never invent a fingerprint.
 
 Each source has `source` (canonical path or compact source ID), `status` (`pending`, `applied`, `not-applicable`) and `reason`. Applied means the relevant material was read; name the sections if only part applies. An exclusion needs a concrete scope/routing reason and does not require reading an irrelevant body.
 

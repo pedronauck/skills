@@ -1,67 +1,121 @@
 #!/usr/bin/env bash
 set -euo pipefail
+cd "$(dirname "$0")/.."
+shopt -s nullglob
 
-ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-SOURCE_DIR="$ROOT_DIR/skills"
+mode=${1:-}
+if [[ $# -gt 1 || ( -n "$mode" && "$mode" != --check ) ]]; then
+  echo "Usage: $0 [--check]" >&2
+  exit 2
+fi
 
-# Surfaces that consume skills. Both Claude Code and OpenAI Codex expect a
-# flat directory of skill folders, so we expose the same set to each.
-TARGET_DIRS=(
-  "$ROOT_DIR/.claude/skills"
-  "$ROOT_DIR/.agents/skills"
-)
+if [[ ! -d skills ]]; then
+  echo "The skills directory is missing. Local links remain unchanged." >&2
+  exit 1
+fi
 
-# Categories of skills under skills/ that should be exposed to each surface.
-# Externally installed skills (skills-lock.json) land inside one of these
-# directories — usually skills/curated — so they are picked up automatically.
-CATEGORIES=(
-  "community"
-  "curated"
-  "marketing"
-  "mine"
-)
+targets=(.claude/skills .agents/skills)
 
-if [ ! -d "$SOURCE_DIR" ]; then
-  echo "No skills/ directory found at $SOURCE_DIR, skipping skill symlink."
+# Only the exact relative links from this script belong to the catalogue.
+catalog_link() {
+  local name=${1##*/} bucket destination
+  [[ -L "$1" ]] || return 1
+  destination=$(readlink "$1") || return 1
+  for bucket in mine curated marketing; do
+    [[ "$destination" == "../../skills/$bucket/$name" ]] && return 0
+  done
+  # The old installer also linked the retired community bucket.
+  [[ "$destination" == "../../skills/community/$name" && ! -e "$1" ]]
+}
+
+# Check both destinations before changing either one.
+for target in "${targets[@]}"; do
+  for dir in "${target%/*}" "$target"; do
+    if [[ -L "$dir" || ( -e "$dir" && ! -d "$dir" ) ]]; then
+      echo "Expected a local directory at $dir." >&2
+      exit 1
+    fi
+  done
+done
+
+files=(skills/{mine,curated,marketing}/*/SKILL.md)
+for file in "${files[@]-}"; do
+  [[ -f "$file" ]] || continue
+  skill=${file%/*}
+  name=${skill##*/}
+  if [[ -L skills || -L "${skill%/*}" || -L "$skill" || -L "$file" ]]; then
+    echo "A symlink in $file prevents local discovery." >&2
+    exit 1
+  fi
+  for other in skills/{mine,curated,marketing}/"$name"; do
+    if [[ "$other" != "$skill" && -f "$other/SKILL.md" ]]; then
+      echo "Both $skill and $other use the same directory name." >&2
+      exit 1
+    fi
+  done
+  for target in "${targets[@]}"; do
+    link=$target/$name
+    if [[ -e "$link" || -L "$link" ]] && ! catalog_link "$link"; then
+      echo "Cannot replace $link. A local installation owns this path." >&2
+      exit 1
+    fi
+    if [[ "$mode" == --check && $(readlink "$link") != "../../$skill" ]]; then
+      echo "Expected $link to point to ../../$skill." >&2
+      exit 1
+    fi
+  done
+done
+
+# Check published names in one process before changing either destination.
+"${PYTHON:-python3}" -B scripts/upstream-skills.py check-names
+
+stale=()
+for target in "${targets[@]}"; do
+  for link in "$target"/*; do
+    [[ -L "$link" ]] || continue
+    if catalog_link "$link"; then
+      if [[ ! -f "$link/SKILL.md" ]]; then
+        stale+=("$link")
+      fi
+      continue
+    fi
+    for file in "${files[@]-}"; do
+      [[ -f "$file" ]] || continue
+      skill=${file%/*}
+      if [[ "$link" -ef "$skill" ]]; then
+        echo "Local link $link conflicts with $skill." >&2
+        exit 1
+      fi
+    done
+  done
+done
+
+if [[ "$mode" == --check ]]; then
+  if [[ -n "${stale[0]-}" ]]; then
+    echo "Stale catalogue link at ${stale[0]}." >&2
+    exit 1
+  fi
+  echo "Both local directories contain the expected catalogue links."
   exit 0
 fi
 
-for target_dir in "${TARGET_DIRS[@]}"; do
-  mkdir -p "$target_dir"
-
-  # Remove stale symlinks (broken targets) before relinking so we don't keep
-  # pointers to skills that have been deleted or renamed.
-  removed_stale=0
-  for link in "$target_dir"/*; do
-    [ -L "$link" ] || continue
-    if [ ! -e "$link" ]; then
-      rm "$link"
-      removed_stale=$((removed_stale + 1))
-    fi
-  done
-
+for link in "${stale[@]-}"; do
+  [[ -z "$link" ]] || unlink "$link"
+done
+for target in "${targets[@]}"; do
+  mkdir -p "$target"
   linked=0
-  for category in "${CATEGORIES[@]}"; do
-    category_dir="$SOURCE_DIR/$category"
-    [ -d "$category_dir" ] || continue
-
-    for skill in "$category_dir"/*/; do
-      [ -d "$skill" ] || continue
-      skill_name="$(basename "$skill")"
-      target="$target_dir/$skill_name"
-
-      if [ -L "$target" ] || [ -e "$target" ]; then
-        rm -rf "$target"
-      fi
-
-      # Use a path relative to the surface dir (both .claude/skills and
-      # .agents/skills sit two levels under ROOT_DIR) so the link survives
-      # moving the whole repo.
-      ln -s "../../skills/$category/$skill_name" "$target"
-      linked=$((linked + 1))
-    done
+  for file in "${files[@]-}"; do
+    [[ -f "$file" ]] || continue
+    skill=${file%/*}
+    link=$target/${skill##*/}
+    # Agents can cache descriptions until the link itself changes.
+    if [[ -L "$link" ]]; then
+      ln -sfn "../../$skill" "$link"
+    else
+      ln -s "../../$skill" "$link"
+    fi
+    linked=$((linked + 1))
   done
-
-  rel_target="${target_dir#$ROOT_DIR/}"
-  echo "Linked $linked skills from skills/{${CATEGORIES[*]// /,}} → $rel_target (removed $removed_stale stale link(s))"
+  echo "Linked $linked skills in $target."
 done

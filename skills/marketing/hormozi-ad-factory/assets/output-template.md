@@ -1,6 +1,7 @@
 # Output Template
 
-Use this structure when delivering the final ad factory output. For large outputs (50+ hooks), save the full library as a file (.md or .csv) and present only the golden combinations in the conversation.
+Use the sections that match the requested batch. For large libraries (such as 50+ hooks), use Markdown or CSV when file delivery fits the request.
+Show the selected combinations in the conversation.
 
 ```markdown
 ## Ad Factory Summary
@@ -8,11 +9,12 @@ Use this structure when delivering the final ad factory output. For large output
 - Target Audience: [description]
 - Platform: [platform]
 - Format: [video / text / carousel / mix]
-- Total Combinations: [hooks] x [meats] x [ctas] = [total]
+- Possible combinations: [hooks] x [meats] x [ctas] = [total]
+- Distinct compatible ads checked: [count]
 
 ---
 
-## Hooks (50)
+## Hooks ([count])
 
 ### Unaware Hooks ([count])
 1. [hook]
@@ -75,9 +77,9 @@ Use this structure when delivering the final ad factory output. For large output
 
 ---
 
-## Top 15 Golden Combinations
+## Golden Combinations ([count])
 
-These are the highest-potential combinations based on audience-message alignment.
+Select candidates for testing by audience fit. Keep only the requested previews.
 
 | # | Hook | Meat | CTA | Audience | Why It Works |
 |---|------|------|-----|----------|-------------|
@@ -113,9 +115,9 @@ These are the highest-potential combinations based on audience-message alignment
 
 ## Testing Recommendations
 
-1. **Start with the top 5 golden combinations** — run them simultaneously
-2. **Test hooks first** — keep meat and CTA constant, rotate hooks to find winners
-3. **Then test meats** — pair winning hooks with different meats
-4. **Finally test CTAs** — optimize the last mile of conversion
-5. **Kill losers fast** — if a hook does not perform in 48-72 hours, replace it
+1. Choose a test size that fits the budget and traffic. Five candidates are one example.
+2. Test hooks with a fixed meat and CTA.
+3. Compare meats with the same hook and CTA.
+4. Compare CTAs with the same hook and meat.
+5. Use the campaign objective, sample size, and conversion delay to interpret results. A 48–72 hour review can be preliminary.
 ```

@@ -10,9 +10,8 @@ completed spec-parity assessment; otherwise FIX_BEFORE_SHIP. REWORK is the
 orchestrator's structural judgment — pass --rework "<rationale>"; the script
 refuses REWORK without open Critical/Major and refuses SHIP with them.
 
-Requires an orchestrator-authored walkthrough.md with the contract sections.
-Exit codes: 0 ok, 1 contract violation (drifted source, missing sections,
-unmapped spec findings, illegal verdict).
+Uses the generated walkthrough or a supplied walkthrough with the contract sections.
+Exit codes: 0 success, 1 contract violation, 3 source drift.
 """
 
 from __future__ import annotations
@@ -153,7 +152,8 @@ def main() -> int:
         if not args.no_freeze_check:
             drift = check_freeze(repo, out, "render")
             if drift:
-                raise RuntimeError(drift[0])
+                print(drift[0], file=sys.stderr)
+                return 3
         manifest = read_json(out / "manifest.json")
         ledger = read_json(out / "findings.json")
         rules_by_id = {rule["id"]: rule for rule in read_json(out / "rules.json")["rules"]}
@@ -176,8 +176,13 @@ def main() -> int:
         duplicates = [f for f in findings if f["round_status"] == "duplicate"]
         new_advisories = [f for f in advisories if f["round_status"] == "new"]
         duplicate_advisories = [f for f in advisories if f["round_status"] == "duplicate"]
+        prior_state = read_json(out / "state.json") if (out / "state.json").is_file() else {"target": manifest["target"], "rounds": [], "ledger": {}}
+        prior_ledger = prior_state.get("ledger", {})
+        reconciliation = ledger.get("reconciliation", {})
+        carried = [prior_ledger[fp] for fp in reconciliation.get("still_open_unreviewed", [])]
         open_findings = new + duplicates
-        open_cm = [f for f in open_findings if f["severity"] in {"critical", "major"}]
+        open_cm = [f for f in open_findings + carried
+                   if f.get("result_kind", "defect") == "defect" and f["severity"] in {"critical", "major"}]
         artifacts = spec_artifacts(context_pack)
         spec_mapping = map_spec_violations(open_findings, artifacts) if artifacts else {}
 
@@ -194,7 +199,7 @@ def main() -> int:
                 counts[finding["severity"]] += 1
             rationale = (
                 f"{counts['critical']} Critical and {counts['major']} Major findings "
-                "remain open; each names a bounded fix"
+                "remain open"
                 if open_cm
                 else "open spec-parity violations block SHIP"
             )
@@ -215,17 +220,17 @@ def main() -> int:
     sev_counts = defaultdict(int)
     for finding in new:
         sev_counts[finding["severity"]] += 1
-    reconciliation = ledger.get("reconciliation", {})
     resolved = reconciliation.get("resolved", [])
-    prior_state = read_json(out / "state.json") if (out / "state.json").is_file() else {"target": manifest["target"], "rounds": [], "ledger": {}}
     round_n = manifest["round"]
 
+    if args.no_freeze_check:
+        rationale += " (source freeze check skipped)"
     review: list[str] = [
         f"# Deep Review — {manifest['target']} (round {round_n})",
         "",
         f"**Verdict: {verdict}** — {rationale}",
         f"**Defects: {len(new)}** (🔴 {sev_counts['critical']} · 🟠 {sev_counts['major']} · 🟡 {sev_counts['minor']}) · "
-        f"advisories: {len(new_advisories)} · duplicates: {len(duplicates) + len(duplicate_advisories) + len(reconciliation.get('still_open_unreviewed', []))} · "
+        f"advisories: {len(new_advisories)} · duplicates: {len(duplicates) + len(duplicate_advisories) + len(carried)} · "
         f"resolved since last round: {len(resolved)} · merged duplicate reports: {ledger['summary']['merged_raw']}",
         "",
         walkthrough.rstrip(),
@@ -251,15 +256,13 @@ def main() -> int:
         review.append("")
 
     review += [f"## Duplicates (unresolved from round {round_n - 1})", ""]
-    prior_ledger = prior_state.get("ledger", {})
     duplicate_lines = [
         f"- _{SEVERITY_BADGE[f['severity']]}_ · {claim(f['title'])} — first raised round "
         f"{f.get('first_round', '?')} <!-- deep-review:fp:{f['fingerprint']} -->"
         for f in sorted([*duplicates, *duplicate_advisories], key=lambda f: -SEVERITY_RANK[f["severity"]])
     ] + [
-        f"- _{SEVERITY_BADGE[row['severity']]}_ · {claim(row['title'])} — round {row['round']}, file unchanged"
-        for fp, row in sorted(prior_ledger.items())
-        if fp in set(reconciliation.get("still_open_unreviewed", []))
+        f"- _{SEVERITY_BADGE[row['severity']]}_ · {claim(row['title'])} — round {row['round']}, `{row['file']}` outside this round's selection"
+        for row in carried
     ]
     review += duplicate_lines + [""] if duplicate_lines else ["None.", ""]
 
@@ -283,15 +286,18 @@ def main() -> int:
     for fp in resolved:
         state_ledger[fp] = {**state_ledger[fp], "status": "resolved", "resolved_in": head}
     for finding in [*findings, *advisories]:
+        if finding["round_status"] == "duplicate":
+            state_ledger[finding["fingerprint"]]["severity"] = finding["severity"]
         if finding["round_status"] == "new":
             state_ledger[finding["fingerprint"]] = {
                 "file": finding["file"], "title": finding["title"],
-                "severity": finding["severity"], "status": "open",
+                "severity": finding["severity"], "category": finding["category"], "status": "open",
                 "round": round_n, "result_kind": finding["result_kind"],
                 "comment_id": None, "resolved_in": None,
             }
     rounds = [r for r in prior_state.get("rounds", []) if r["n"] != round_n]
-    rounds.append({"n": round_n, "base": manifest["base"], "head": head, "verdict": verdict,
+    rounds.append({"freeze_check": "skipped" if args.no_freeze_check else "passed",
+                   "n": round_n, "base": manifest["base"], "head": head, "verdict": verdict,
                    "reviewed_at": datetime.now(timezone.utc).isoformat()})
     write_json(out / "state.json", {"target": manifest["target"], "rounds": rounds, "ledger": state_ledger})
 

@@ -205,6 +205,49 @@ class DeepReviewPipelineTest(unittest.TestCase):
     def _jobs(self) -> list[dict]:
         return json.loads((self.out / "jobs.json").read_text())["jobs"]
 
+    def test_staged_resume_detects_index_changes_with_unchanged_worktree(self) -> None:
+        self.out = self.repo / ".deep-review/staged"
+        self._write("src/app.py", "changed = True\n")
+        self._write("src/nested/module.py", "nested = True\n")
+        self._git("add", "src/app.py")
+        self._run("build_manifest.py", "--out", str(self.out), "--staged")
+        self._git("add", "src/nested/module.py")
+        proc = self._run("prepare_review.py", "--out", str(self.out), check=False)
+        self.assertEqual(proc.returncode, 3, proc.stdout + proc.stderr)
+        self.assertIn("source drifted", proc.stderr)
+        self._run("build_manifest.py", "--out", str(self.out), "--staged", "--new-round")
+        selected = _common.manifest_selected(json.loads((self.out / "manifest.json").read_text()))
+        self.assertEqual(set(selected), {"src/app.py", "src/nested/module.py"})
+
+    def test_staged_generated_markers_follow_the_index(self) -> None:
+        generated = "# DO NOT EDIT\nvalue = 1\n"
+        source = "value = 1\n"
+        self._write("src/handwritten.py", source)
+        self._write("src/generated.py", generated)
+        self._write("src/unchanged.py", generated)
+        self._git("add", "src")
+        self._write("src/handwritten.py", generated)
+        self._write("src/generated.py", source)
+        self._run("build_manifest.py", "--out", str(self.out), "--staged")
+        manifest = json.loads((self.out / "manifest.json").read_text())
+        self.assertEqual({row["path"]: row["disposition"] for row in manifest["files"]}, {
+            "src/handwritten.py": "selected", "src/generated.py": "skipped", "src/unchanged.py": "skipped",
+        })
+
+    def test_git_paths_keep_their_hunks_and_untracked_evidence(self) -> None:
+        staged, untracked = "src/café novo.py", "src/ação.py"
+        self._write(staged, "value = 1\n")
+        self._git("add", staged)
+        self._write(untracked, "value = 2\n")
+        self._run("build_manifest.py", "--out", str(self.out), "--base", "HEAD", "--worktree")
+        selected = _common.manifest_selected(json.loads((self.out / "manifest.json").read_text()))
+        self.assertEqual(set(selected), {staged, untracked})
+        for row in selected.values():
+            self.assertEqual(row["hunks"], [{"start": 1, "lines": 1, "side": "new"}])
+        self._write(untracked, "value = 3\n")
+        proc = self._run("prepare_review.py", "--out", str(self.out), check=False)
+        self.assertEqual(proc.returncode, 3, proc.stdout + proc.stderr)
+
     def test_pr_manifest_excludes_changes_only_on_the_base_branch(self) -> None:
         def git(*args: str) -> str:
             return subprocess.run(
@@ -247,6 +290,14 @@ class DeepReviewPipelineTest(unittest.TestCase):
         self.assertEqual(base, ancestor)
         self.assertEqual(resolved_head, head)
         self.assertEqual(pr["baseRefOid"], base_tip)
+
+    def test_committed_review_requires_the_requested_head_in_the_worktree(self) -> None:
+        self._write("src/app.py", "def run():\n    return 3\n")
+        self._git("commit", "-am", "advance")
+        proc = self._run("build_manifest.py", "--out", str(self.out), "--base", "HEAD",
+                         "--head", self.initial_head, check=False)
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertIn(self.initial_head, proc.stderr)
 
     def test_knowledge_discovers_nested_instructions_and_project_skills(self) -> None:
         knowledge, template = self._discover()
@@ -450,6 +501,34 @@ class DeepReviewPipelineTest(unittest.TestCase):
         self.assertTrue(ledger["coverage"]["summary"]["lanes"]["defect"]["complete"])
         self.assertTrue(ledger["coverage"]["summary"]["lanes"]["polish"]["complete"])
 
+    def test_incremental_review_retains_open_defects_outside_selection(self) -> None:
+        self.manifest["round"] = 2
+        self.manifest["mode"] = "incremental"
+        self.manifest["counts"]["carried"] = 1
+        self.manifest["files"].append({"path": "other.py", "status": "M", "disposition": "carried"})
+        self._json(self.out / "manifest.json", self.manifest)
+        prior = {"file": "other.py", "severity": "major", "result_kind": "defect",
+                 "status": "open", "round": 1, "title": "Drop a queued job"}
+        dismissed = dict(prior, file="src/app.py", status="dismissed", title="Repeat a handled error")
+        self._json(self.out / "state.json", {"target": "test", "rounds": [],
+                                            "ledger": {"other": prior, "handled": dismissed}})
+        self._prepare_plan()
+        self._run("build_jobs.py", "--out", str(self.out))
+        for job in self._jobs():
+            if job["kind"] == "cohort":
+                contract = json.loads((self.repo / job["contract"]).read_text())
+                self.assertEqual([item["title"] for item in contract["prior_findings"]], [dismissed["title"]])
+            self._json(self.repo / job["output"], self._empty_output(job))
+        self._run("run_jobs.py", "--out", str(self.out), "--validate-only")
+        self._run("merge_findings.py", "--out", str(self.out))
+        self._write_out("walkthrough.md", "<!-- deep-review:walkthrough -->\n## Walkthrough\n"
+                        "## Changes\n## Estimated code review effort\n## Review details\n")
+        self._run("render_review.py", "--out", str(self.out))
+        state = json.loads((self.out / "state.json").read_text())
+        self.assertEqual(state["rounds"][-1]["verdict"], "FIX_BEFORE_SHIP")
+        self.assertEqual(state["ledger"]["other"]["status"], "open")
+        self.assertIn("other.py", (self.out / "review.md").read_text())
+
     def test_automatic_plan_preserves_all_hunk_lines_once_in_each_lane(self) -> None:
         selected = {
             f"src/item{i:03d}.py": {"status": "M", "adds": 1, "dels": 0,
@@ -551,10 +630,13 @@ class DeepReviewPipelineTest(unittest.TestCase):
             "duplicate hunk": lambda p: p["coverage"]["hunks"].append(p["coverage"]["hunks"][0][:]),
             "unknown hunk": lambda p: p["coverage"]["hunks"][0].__setitem__(0, "Hunknown"),
             "missing status": lambda p: p["coverage"]["hunks"][0].__setitem__(1, None),
+            "missing finding": lambda p: p["coverage"]["hunks"][0].__setitem__(1, "reported"),
             "missing rule": lambda p: p["coverage"]["rules"].pop(),
             "duplicate rule": lambda p: p["coverage"]["rules"].append(p["coverage"]["rules"][0][:]),
             "unknown rule": lambda p: p["coverage"]["rules"][0].__setitem__(0, "Runknown"),
             "missing rule status": lambda p: p["coverage"]["rules"][0].__setitem__(1, None),
+            "missing evidence": lambda p: p["coverage"]["rules"][0].__setitem__(2, "  "),
+            "unsupported violation": lambda p: p["coverage"]["rules"][0].__setitem__(1, "violated"),
             "stale digest": lambda p: p.__setitem__("job_digest", "stale"),
         }
         for name, mutate in mutations.items():
@@ -582,6 +664,41 @@ class DeepReviewPipelineTest(unittest.TestCase):
         self.assertIn("does not match hunk ID", proc.stdout)
         self.assertEqual((self.repo / job["output"]).read_bytes(), canonical)
 
+    def test_major_defect_still_blocks_ship_with_conflicting_result_kind(self) -> None:
+        self._prepare_plan()
+        self._run("build_jobs.py", "--out", str(self.out))
+        for job in self._jobs():
+            draft = self._draft(job)
+            if job["lane"] == "defect":
+                anchor = job["required_hunks"][0]
+                draft["coverage"]["hunks"][0][1] = "reported"
+                draft["coverage"]["rules"][0][1:] = ["violated", "The public name is ambiguous."]
+                draft["defects"].append({
+                    "file": anchor["file"], "line": 1, "in_diff": True, "hunk": anchor["id"],
+                    "rule_ids": [job["rule_ids"][0]], "category": "potential-issue", "severity": "major",
+                    "quick_win": False, "result_kind": "advisory", "title": "Ambiguous public name",
+                    "body": "The caller selects the wrong entry point.",
+                    "evidence": ["Premise: two exports share a name → Path: the caller imports it → Verdict: the wrong function runs"],
+                })
+            self._json(self.repo / job["draft"], draft)
+            self._run("run_jobs.py", "--out", str(self.out), "--job", job["label"], "--submit")
+            if job["lane"] == "defect":
+                previous = (self.repo / job["output"]).read_bytes()
+                draft["coverage"]["hunks"][0][1] = "clear"
+                self._json(self.repo / job["draft"], draft)
+                proc = self._run("run_jobs.py", "--out", str(self.out), "--job", job["label"], "--submit", check=False)
+                self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
+                self.assertEqual((self.repo / job["output"]).read_bytes(), previous)
+        self._run("run_jobs.py", "--out", str(self.out), "--validate-only")
+        self._run("merge_findings.py", "--out", str(self.out))
+        self._write_out("walkthrough.md", "<!-- deep-review:walkthrough -->\n## Walkthrough\n"
+                        "## Changes\n## Estimated code review effort\n## Review details\n")
+        self._run("render_review.py", "--out", str(self.out))
+        state = json.loads((self.out / "state.json").read_text())
+        self.assertEqual(state["rounds"][-1]["verdict"], "FIX_BEFORE_SHIP")
+        defect, = state["ledger"].values()
+        self.assertEqual(defect["result_kind"], "defect")
+
     def test_local_validation_isolated_from_pending_peers_and_global_freeze_barrier(self) -> None:
         self._prepare_plan()
         self._run("build_jobs.py", "--out", str(self.out))
@@ -604,6 +721,19 @@ class DeepReviewPipelineTest(unittest.TestCase):
         proc = self._run("run_jobs.py", "--out", str(self.out), "--validate-only", check=False)
         self.assertEqual(proc.returncode, 3)
         self.assertIn("source drifted", proc.stderr)
+        proc = self._run("render_review.py", "--out", str(self.out), check=False)
+        self.assertEqual(proc.returncode, 3)
+        self.assertFalse((self.out / "state.json").exists())
+
+    def test_unavailable_reviewer_blocks_remaining_jobs_without_retries(self) -> None:
+        self._prepare_plan()
+        self._run("build_jobs.py", "--out", str(self.out))
+        proc = self._run("run_jobs.py", "--out", str(self.out), "--workers", "1",
+                         "--command", "./missing-reviewer {prompt}", check=False)
+        self.assertEqual(proc.returncode, 2)
+        blocker = json.loads((self.out / "run-blocker.json").read_text())
+        self.assertEqual(set(blocker["pending"]), {job["label"] for job in self._jobs()})
+        self.assertEqual(len(list((self.out / "runs").glob("*.attempt-*.err"))), 1)
 
     def test_sweep_finding_anchors_do_not_duplicate_local_hunk_coverage(self) -> None:
         self._prepare_plan()

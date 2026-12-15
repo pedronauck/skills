@@ -1,6 +1,6 @@
 # Fundraising — Intake (Question Bank)
 
-Ask **3–5 questions at a time**. If the user can’t answer, accept ranges and label assumptions.
+Use only questions that resolve material gaps. If several facts matter, you can group 3–5 related questions. Accept ranges and label assumptions.
 
 ## Fast intake (answer in 5–10 minutes)
 

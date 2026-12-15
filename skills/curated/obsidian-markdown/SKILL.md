@@ -11,12 +11,23 @@ Create and edit valid Obsidian Flavored Markdown. Obsidian extends CommonMark an
 
 1. **Add frontmatter** with properties (title, tags, aliases) at the top of the file. See [PROPERTIES.md](references/PROPERTIES.md) for all property types.
 2. **Write content** using standard Markdown for structure, plus Obsidian-specific syntax below.
-3. **Link related notes** using wikilinks (`[[Note]]`) for internal vault connections, or standard Markdown links for external URLs.
+3. **Link related notes** using wikilinks (`[[Note]]`), or Markdown links if the vault uses them (see [Vault settings](#vault-settings)). Use standard Markdown links for external URLs.
 4. **Embed content** from other notes, images, or PDFs using the `![[embed]]` syntax. See [EMBEDS.md](references/EMBEDS.md) for all embed types.
 5. **Add callouts** for highlighted information using `> [!type]` syntax. See [CALLOUTS.md](references/CALLOUTS.md) for all callout types.
 6. **Verify** the note renders correctly in Obsidian's reading view.
 
-> When choosing between wikilinks and Markdown links: use `[[wikilinks]]` for notes within the vault (Obsidian tracks renames automatically) and `[text](url)` for external URLs only.
+> When choosing between wikilinks and Markdown links: use `[[wikilinks]]` for notes within the vault (Obsidian tracks renames automatically) and `[text](url)` for external URLs only, unless the vault is set to use Markdown links.
+
+## Vault settings
+
+When writing files directly, follow the vault's settings in its [configuration folder](https://help.obsidian.md/configuration-folder), `.obsidian` unless the user changed it. Read these files without editing them. A missing file or key means the default. When Obsidian is running, the obsidian-cli skill's `create template=` and `daily` commands apply these settings for you.
+
+- `app.json` `useMarkdownLinks`: `true` means internal links are Markdown links with the extension and spaces as `%20`, e.g. `[Note Name](Note%20Name.md)`. The default, `false`, means wikilinks.
+- `app.json` `newLinkFormat`: `shortest` (default) uses the file name when it's unique in the vault, `relative` a path from the note, and `absolute` a path from the vault root.
+- `app.json` `attachmentFolderPath`: where new attachments go. `/` (default) is the vault root, `./` the note's folder, `./Attachments` a subfolder of the note's folder, and any other value a folder path from the vault root.
+- `app.json` `newFileLocation`: where new notes go. `root` (default) is the vault root, `current` the folder of the note the user is in, and `folder` the folder in `newFileFolderPath`.
+- `templates.json` `folder`: the folder for templates.
+- `daily-notes.json` `folder`, `format` and `template`: where daily notes go (the new-note location when `folder` is empty), the Moment.js date format for their names (default `YYYY-MM-DD`, which can include folders, e.g. `YYYY/MM/YYYY-MM-DD`), and the template to start from.
 
 ## Internal Links (Wikilinks)
 

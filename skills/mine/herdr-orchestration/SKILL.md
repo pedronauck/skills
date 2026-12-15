@@ -53,6 +53,9 @@ and relaunch through `agent start`.
 
 ## Invariants
 
+- Use herdr only when the host permits this delegation method.
+  Preserve the host and project permissions in each worker. Apply only authorized overrides.
+  If a worker needs more access, report the specific operation that requires permission.
 - Scope every action to the caller workspace unless the user names another
   target.
 - Resolve caller context from `HERDR_WORKSPACE_ID`, `HERDR_TAB_ID`, and
@@ -82,29 +85,24 @@ a new packet alone does not require repeating it.
 
 ## Launch workers
 
-Use each worker runtime's configured model unless the user requests an override. Launch is
-two commands: create the named tab, then start the TUI in that tab's root pane.
+Use each worker runtime's configured model unless the user requests an override.
+Create one tab per worker. Record its `tab_id` and `root_pane_id` from the response.
+Choose one launch command per tab. Pass the assigned prompt in `packet`.
+For waits, including `agent prompt --wait`, follow [Track workers](#track-workers).
 
 ```bash
 # 1. named tab — returns .result.tab.tab_id and .result.root_pane.pane_id
 rtk herdr tab create --workspace "$HERDR_WORKSPACE_ID" --cwd "$PWD" \
   --label "opus: fix loops" --no-focus
 
-# 2. worker TUI in that tab's root pane; native flags follow `--`
-rtk herdr agent start fix-loops --kind claude --pane <root_pane_id> -- \
-  --dangerously-skip-permissions "<packet>"
+# 2. Choose the command for the requested runtime.
+rtk herdr agent start fix-loops --kind claude --pane "$root_pane_id" -- "$packet"
 
-rtk herdr agent start audit-auth --kind codex --pane <root_pane_id> -- \
-  --yolo
+rtk herdr agent start audit-auth --kind codex --pane "$root_pane_id" -- "$packet"
 ```
 
 Capture `tab_id`, `pane_id`, and the agent name in the registry — retiring and
 screen reads need all three.
-
-Claude always launches with `--dangerously-skip-permissions` and Codex with
-`--yolo` — workers run unattended and must not stall on permission prompts.
-Plan-first runs add Claude's `--permission-mode plan`; the flags compose (see
-Plan-first delegation).
 
 `agent start` returns success only after herdr detects the agent ready, so a
 non-zero exit is the launch failure — read the tab's root pane
@@ -113,7 +111,7 @@ label stuck with `rtk herdr tab list --workspace "$HERDR_WORKSPACE_ID"`; if the
 tab shows a default label, restore it:
 
 ```bash
-rtk herdr tab rename <tab_id> "opus: fix loops"
+rtk herdr tab rename "$tab_id" "opus: fix loops"
 ```
 
 ## Sending prompts to running TUIs
@@ -142,11 +140,9 @@ first", "plan mode") or a `--plan-mode` flag on the invocation. The default
 delegation is direct: launch and run hands-off. Investigation complexity alone
 does not add a planning approval step.
 
-Once activated, the worker plans, the controller reviews and accepts, then it
-runs hands-off. The launch flags, shift+tab sequences, status checks, and
-acceptance menus are exact and differ per TUI. **Read
-[references/plan-mode.md](references/plan-mode.md) in full before launching a
-plan-first worker.**
+For a plan-only request, return the plan without starting implementation.
+Accept a plan only within existing implementation authority. Preserve any required user decision.
+Read [plan mode](references/plan-mode.md) before you start a plan-first worker.
 
 ## Delegation packets
 
@@ -181,7 +177,7 @@ worktree — herdr manages them natively, as its own labeled workspace:
 
 ```bash
 rtk herdr worktree create --workspace "$HERDR_WORKSPACE_ID" \
-  --branch <slug> --label "<slug>" --no-focus --json
+  --branch "$slug" --label "$slug" --no-focus --json
 ```
 
 Create the worker's tab inside that workspace (`tab create --workspace
@@ -189,24 +185,22 @@ Create the worker's tab inside that workspace (`tab create --workspace
 
 ## Track workers
 
-Orchestrations are long-running — worker slices take minutes to hours, and a
-worker is never abandoned because a wait expired. Block on herdr's native agent
-status in **check-in intervals** of 3–5 minutes (sized to the slice — longer
-for heavier slices) instead of polling screens:
+Use the host's supervision mechanism for blocking commands.
+In CompozyOS, use `compozy__terminal_exec` with `rtk` as the command and the remaining arguments in `args`.
+If it returns `still_running`, register `compozy__monitor_create` with `kind: "terminal"` and the returned `terminal_id`.
+Continue independent work until the host reports the result.
+Use a direct wait only when the host permits it. Select the relevant event below.
 
 ```bash
 rtk herdr agent wait fix-loops --until done --timeout 300000     # completion check-in
 rtk herdr agent wait fix-loops --until blocked --timeout 300000  # question or menu
-rtk herdr pane wait-output <pane_id> --match "<text>" --timeout 300000
+rtk herdr pane wait-output "$pane_id" --match "$text" --timeout 300000
 ```
 
-Controller reads never mark a tab seen, so an unfocused worker settles as
-`done`, not `idle` — wait on `done`. `--timeout` is the check-in interval,
-never a deadline on the worker. On expiry, read the screen
-(`rtk herdr agent read fix-loops --source recent-unwrapped --lines 120`) and
-re-enter the wait — loop until the worker reaches a terminal state, asks a
-question, or a stop condition fires. When a reported status looks wrong, debug
-detection with `rtk herdr agent explain <pane_id> --json`.
+An unfocused worker reports `done` because controller reads leave the tab unseen.
+A timeout ends the wait. The worker can still be active.
+Inspect the worker with `rtk herdr agent read fix-loops --source recent-unwrapped --lines 120`.
+Resume supervision if work continues. Investigate unexpected status with `rtk herdr agent explain <pane_id> --json`.
 
 Maintain a compact registry in the existing task notes or handoff: controller
 identity; worker agent name, tab label, role, model; workspace/tab/pane ids;
@@ -219,7 +213,7 @@ Keep the tab label current as a slice changes, and announce milestones without
 stealing focus:
 
 ```bash
-rtk herdr tab rename <tab_id> "opus: fix loops (verifying)"
+rtk herdr tab rename "$tab_id" "opus: fix loops (verifying)"
 rtk herdr notification show "Workers done" --body "2/2 verified" --sound done
 ```
 
@@ -256,7 +250,7 @@ available while reviewing or integrating its outcome when related follow-ups
 are expected. Retire it once the disposition is recorded and that work is done:
 
 ```bash
-rtk herdr tab close <tab_id>
+rtk herdr tab close "$tab_id"
 ```
 
 Closing the tab ends the TUI session and its scrollback, so record what the

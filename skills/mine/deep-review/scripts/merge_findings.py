@@ -87,12 +87,12 @@ def collect(repo: Path, out: Path) -> dict[str, list[dict]]:
             ("defects", "defect", "RD"), ("advisories", "advisory", "RA")
         ):
             for item in payload[key]:
-                decorated = {"result_kind": result_kind, **item}
+                decorated = {**item, "result_kind": result_kind}
                 results[key].append({
+                    **decorated,
                     "raw_id": f"{prefix}{len(results[key]) + 1:04d}",
                     "source_job": job["label"],
                     "fingerprint": fingerprint(decorated),
-                    **decorated,
                 })
         for item in payload["suppressions"]:
             results["suppressions"].append({

@@ -57,13 +57,22 @@ python3 scripts/upstream-skills.py update --bootstrap --skill skills/curated/exa
 
 The September 14, 2026 research covered all **102 original directories** in the four external/deprecated buckets using Exa searches, upstream file comparisons, and historical GitHub revisions where names or content changed: **71 verified installable sources, 4 retired sources, 9 local skills/adaptations, and 18 unresolved origins**. Of the 71 verified packages, 59 changed and 12 were already current at initial adoption. Consumer validation then identified 11 required Firecrawl sibling guides, bringing the manifest to **113 entries and 82 managed sources**. `verified` establishes provenance and an installable target; it does not certify the quality or continued maintenance of an upstream project.
 
-The owner subsequently confirmed authorship of `centrifugo`, `effect-ts`, `shadcn`, `xstate`, `zustand`, `elysia`, `es-toolkit`, `evolution-api`, `electron-builder`, `electron-dev`, and `electron-release`. All 11 live in `curated` as explicitly requested, with no external source. Seven moved from community; four were already in curated. The current classification is **82 verified, 20 local, 6 unresolved, and 4 retired**. These local skills are never downloaded or replaced by the updater.
+The owner confirmed authorship of 11 skills. Seven moved from `community` to `curated`. Four already used that bucket.
+The retained skills are `centrifugo`, `effect-ts`, `shadcn`, `xstate`, `zustand`, `es-toolkit`, `electron-builder`, `electron-dev`, and `electron-release`.
+The November cleanup removed `elysia` and `evolution-api`. Use `make status` for the current inventory.
+The updater never downloads or replaces entries with status `local`.
 
 The autoresearch package has an upstream link to `references/eval-guide.md` although the file is at its root. A narrow manifest replacement repairs that link after each native install; the native lock retains the upstream hash while the catalogue lock reflects the correction. If the source changes so neither the old nor corrected text exists, installation fails for review. The `.gitignore` exception ensures this real skill package is included in the published repository.
 
-The known alias retained for existing consumers is `context7` ← `find-docs`.
+The catalogue publishes `find-docs` as `context7`. Two manifest replacements adapt the lookup workflow.
+Use the project dependencies to resolve ambiguous names before asking the user.
+If the quota prevents a lookup, check official documentation or installed source before reporting any remaining uncertainty.
+The updater stops when a replacement no longer matches. Review the upstream change before you adjust or remove that replacement.
 
-Retired entries are `next-best-practices` (retired by its author), `brand-storytelling` (removed during reorganization), and `fundraising` (deleted upstream by `oldwinter/skills` commit `4de594e780`, 2026-10-12). They retain their current content and historical references. `hormozi-ad-factory` is treated as local based on the dedicated Pedro commit and available provenance, with that inference explicitly noted.
+Retired entries are `next-best-practices` (retired by its author), `brand-storytelling` (removed during reorganization), and `fundraising` (deleted upstream by `oldwinter/skills` commit `4de594e780`, 2026-10-12).
+The local adaptation of `fundraising` keeps the full Fundraising Pack and historical references. It limits intake to material gaps and routes individual tasks to installed `vc-*` skills. It also works independently. Its status remains `retired`.
+
+`hormozi-ad-factory` is treated as local based on the dedicated Pedro commit and available provenance, with that inference explicitly noted.
 
 For unresolved entries, the manifest records searches and rejected candidates. Absence of an external match is not proof of local authorship. These entries remain usable and untouched, without fabricated lock records.
 
@@ -73,10 +82,10 @@ The owner had deleted the `community` and `deprecated` buckets, the Firecrawl fa
 
 ## Validation
 
-The tooling suite owns destination/alias correctness, native lock validation, local edit protection, and rollback:
+The updater suite checks destinations, aliases, native locks, local edits, and rollback.
 
 ```bash
-make test
+make test-upstream
 ```
 
 Use a real remote update/check and a fresh native CLI consumer installation when changing the installer integration. Unit tests alone do not establish that upstream installation and bucket discovery work.

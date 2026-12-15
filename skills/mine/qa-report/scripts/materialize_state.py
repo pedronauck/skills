@@ -16,15 +16,15 @@ FIELDS = [
 
 
 def parse_scenario(path: Path) -> dict:
-    text = path.read_text(encoding="utf-8")
-    if not text.startswith("---"):
+    lines = path.read_text(encoding="utf-8").splitlines()
+    if not lines or lines[0] != "---":
         raise ValueError(f"{path}: missing frontmatter delimiter")
     try:
-        _, front, body = text.split("---", 2)
+        end = lines.index("---", 1)
     except ValueError:
         raise ValueError(f"{path}: unterminated frontmatter") from None
-    row = {f: "" for f in FIELDS}
-    for line in front.splitlines():
+    row = {}
+    for line in lines[1:end]:
         if not line.strip():
             continue
         if ":" not in line or line.startswith((" ", "\t")):
@@ -33,9 +33,11 @@ def parse_scenario(path: Path) -> dict:
         key = key.strip()
         if key not in FIELDS:
             raise ValueError(f"{path}: unknown field {key!r}")
+        if key in row:
+            raise ValueError(f"{path}: duplicate field {key!r}")
         row[key] = value.strip()
-    row["notes"] = " ".join(body.split())
-    if not row["id"]:
+    row["notes"] = " ".join(" ".join(lines[end + 1:]).split())
+    if not row.get("id"):
         raise ValueError(f"{path}: missing id")
     if row["id"] != path.stem:
         raise ValueError(f"{path}: id {row['id']!r} != filename")

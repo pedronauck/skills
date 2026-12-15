@@ -2,7 +2,7 @@
 
 Applicability: corpus-derived structures, lengths, bylines, and narrative devices below are editorial options for the relevant task, not completion gates. Actual claims require appropriate evidence; applicable disclosure restrictions remain binding. Use `pre-publish-checklist.md` for publication requirements.
 
-The AI/agent specialty surface's contract: paper-link-first attribution, named-benchmark + ablation evidence, named-checker idiom, "AI handles the long tail" close motif, and the four sub-variants (research-translation, capability-launch, tooling-platform, strategic-essay).
+Match evidence to the claim. Research posts often cite a paper, benchmarks, ablations, and named checkers. A launch can demonstrate a capability with operational evidence.
 
 ## Contents
 
@@ -107,9 +107,8 @@ These are observations of failure in past or hedged present, never in the assert
 
 ## Silent failure modes (AI/agent slop)
 
-- **Capability claims without benchmarks.** Proof-of-concept, not production.
-- **Demo-only evidence** — a single transcript or screenshot.
-- **Missing ablation.** Headline gain not decomposed.
+- **Unsupported comparison.** A single transcript or screenshot cannot establish general superiority over a baseline.
+- **Unsupported attribution.** A system result alone cannot isolate the contribution of a component.
 - **"We used AI agents to…" as a credential.** AI-as-buzzword.
 - **Bolt-on AI-future closing on unrelated posts.** "AI handles the long tail" on a non-AI post.
 - **Conflating LLM-calls with "agentic."** Single-call systems are not agent systems.

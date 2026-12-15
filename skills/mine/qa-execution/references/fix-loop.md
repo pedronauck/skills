@@ -16,7 +16,7 @@ Fidelity boundary first (per the persona-fidelity guardrails, routed at Step 3 o
 
 ## The governor
 
-For each `fail` finding or sharp paper cut, judge before editing. **Auto-fix only when ALL hold:**
+Respect report-only scope. For each `fail` finding or sharp paper cut, judge before editing. **Auto-fix only when ALL hold:**
 
 - **Small** — a few files, no schema/data migration, no API contract change.
 - **Well-understood** — root cause identified and stated (symptom ≠ cause, written separately in the bug).
@@ -31,8 +31,12 @@ Every auto-fix ships with, non-negotiably:
 
 1. **Proof of the corrected invariant** in its owning suite or real replay. Reuse existing coverage; add a regression only for an uncovered invariant. Copy/visual changes use before/after replay evidence, without a mandatory automation-debt entry.
 2. Keep each logical fix reviewable and cite the bug id. Commit only when the active workflow authorizes it.
-3. **Root cause in the bug file** (`Fix` section: root cause, commit SHA, regression test path).
+3. **Root cause in the bug file** (`Fix` section: root cause, patch or authorized commit, test or replay evidence).
 4. **Retest** per the protocol below before the finding's row moves to `Fixed`.
+
+The tracker requires a real commit SHA for `fix_status: fixed`.
+If the fix is local, record the patch, test results, and observed behavior in the report.
+Keep the registry open and the fix pending until a commit exists. Do not create a commit to satisfy the tracker.
 
 ## Decisions for a Human
 
@@ -48,7 +52,7 @@ Escalations are findings with a recommendation, recorded in the report's **Decis
 - Recommendation: <one of the options, with the reason>
 ```
 
-The matrix row becomes `Blocked (human decision)` — a terminal state for this run. It is never silently retried, and the scenario's `qa_status` becomes `blocked-decision` so the tracker surfaces it across cycles.
+Use `Blocked (human decision)` and `blocked-decision` when the decision determines the expected behavior. Keep `Fail` for a confirmed defect that needs repair approval.
 
 ## Paper cuts in the loop
 
@@ -58,10 +62,11 @@ Sharp paper cuts (the persona would complain or hesitate to return) enter the go
 
 After any fix:
 
-1. Re-walk the impacted journey **from scratch, in persona** — a fresh session (fresh state, real entry), not a resumed browser. The Recovering User persona is often the right walker: it tests the fix *and* the recovery experience.
+1. Repeat the journey with the original persona in a fresh session. Use the real entry point.
+   Add a Recovering User session only when recovery itself needs verification.
 2. Re-walk adjacent journeys when a shared component or service makes propagation plausible; no mandatory neighbor walk for an isolated change.
-3. On pass: bug → `fixed` (then `verified` once confirmed under the original persona), matrix row → `Fixed`, tracker row per the schema (`fix_status: fixed`, `retest_status: pass`, `fix_commits` updated).
-4. On fail: reopen and diagnose; repair within authorization or record the specific decision needed. Preserve unrelated changes.
+3. On pass with a commit: bug → `fixed` (then `verified` once confirmed under the original persona), matrix row → `Fixed`, tracker row per the schema (`fix_status: fixed`, `retest_status: pass`, `fix_commits` updated).
+4. On failure, keep the row at `Fail`. Reopen the bug and diagnose; repair within authorization or record the specific decision needed. Preserve unrelated changes.
 
 ## The exit gate
 

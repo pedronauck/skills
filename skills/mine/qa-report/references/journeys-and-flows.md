@@ -138,9 +138,9 @@ Walk the flowchart node by node and edge by edge:
 2. Each branch point (validation error, empty, denied) = one scenario if a real persona plausibly hits it.
 3. Each abandonment path with its resume = one scenario.
 4. Each side effect's landing (email content/destination, notification target) = one scenario.
-5. Cross-check the five taxonomy dimensions (routed at Step 4 of the SKILL) for what walking the boxes doesn't reveal — experiential and cross-cutting concerns don't appear as nodes.
+5. Cross-check the five taxonomy dimensions (see `taxonomy.md`) for what walking the boxes doesn't reveal — experiential and cross-cutting concerns don't appear as nodes.
 
-Each derived scenario becomes one scenario file (schema routed at Step 4 of the SKILL). If a flow yields more than ~10 scenarios, the journey is probably two journeys — split it.
+Each derived scenario becomes one scenario file (see `state-schema.md`). If a flow yields more than ~10 scenarios, the journey is probably two journeys — split it.
 
 ## Anti-patterns
 

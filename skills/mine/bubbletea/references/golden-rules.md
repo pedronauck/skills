@@ -1,28 +1,12 @@
-# The 4 Golden Rules for TUI Layout
+# TUI layout rules
 
-These rules prevent the most common and frustrating TUI layout bugs. They were discovered through trial-and-error on real projects and will save you hours of debugging.
+Use the same dimensions for rendering, scrolling, and mouse input.
 
 ## Rule #1: Always Account for Borders
 
-**Subtract 2 from height calculations BEFORE rendering panels.**
-
-### The Problem
-
-Lipgloss borders add height to your content. If you calculate content height without accounting for borders, panels will overflow and cover other UI elements.
-
-### The Math
-
-```
-WRONG:
-contentHeight = totalHeight - 3 (title) - 1 (status) = totalHeight - 4
-Panel renders with borders = contentHeight + 2 (borders)
-Actual height used = totalHeight - 4 + 2 = totalHeight - 2 (TOO TALL!)
-
-CORRECT:
-contentHeight = totalHeight - 3 (title) - 1 (status) - 2 (borders) = totalHeight - 6
-Panel renders with borders = contentHeight + 2
-Actual height used = totalHeight - 6 + 2 = totalHeight - 4 ✓
-```
+Calculate the available space in terminal cells. Measure the actual title, status bar, and panel frame.
+Include each border, margin, and padding exactly once.
+The example below uses three title rows, one status row, and two border rows without vertical padding.
 
 ### Visual Layout
 
@@ -44,26 +28,25 @@ Actual height used = totalHeight - 6 + 2 = totalHeight - 4 ✓
 Panel borders (┌─┐ └─┘) = 2 lines total (top + bottom)
 ```
 
-### Correct Implementation
+### Available content size
+
+Pass the panel's outer allocation after reserving space for the title, status bar, adjacent panels, and gaps.
 
 ```go
-func (m model) calculateLayout() (int, int) {
-    contentWidth := m.width
-    contentHeight := m.height
-
-    if m.config.UI.ShowTitle {
-        contentHeight -= 3 // title bar (3 lines)
+func contentSize(width, height, frameWidth, frameHeight int) (int, int) {
+    width -= frameWidth
+    height -= frameHeight
+    if width < 0 {
+        width = 0
     }
-    if m.config.UI.ShowStatus {
-        contentHeight -= 1 // status bar
+    if height < 0 {
+        height = 0
     }
-
-    // CRITICAL: Account for panel borders
-    contentHeight -= 2 // top + bottom borders
-
-    return contentWidth, contentHeight
+    return width, height
 }
 ```
+
+If the frame itself exceeds the allocation, switch to a compact layout or omit the panel.
 
 ### Height Calculation Example
 
@@ -76,47 +59,17 @@ Total Terminal Height: 25
 Content Height:        19 ✓
 ```
 
-## Rule #2: Never Auto-Wrap in Bordered Panels
+## Rule #2: Fit text to the available cells
 
-**Always truncate text explicitly to prevent wrapping.**
+Use the same ANSI-aware width and clipping functions as the renderer.
+Byte slices can split UTF-8 characters or escape sequences. A rune count can also differ from the visible cell count.
 
-### The Problem
+- For a single-line label, truncate at a grapheme boundary within the available cells. Include the ellipsis in that budget.
+- For prose, wrap to the available width before you count rows. Scroll or clip the resulting rows to the available height.
+- For zero width or height, omit the content.
 
-When text wraps inside a bordered panel, it can cause:
-- Panels to become different heights (misalignment)
-- Content to overflow panel boundaries
-- Inconsistent rendering across different terminal widths
-
-### Why This Happens
-
-Lipgloss auto-wraps text that exceeds the panel width. In bordered panels, this creates extra lines you didn't account for in your height calculations.
-
-### The Solution
-
-Calculate the maximum text width and truncate ALL strings before rendering:
-
-```go
-// Calculate max text width to prevent wrapping
-maxTextWidth := panelWidth - 4 // -2 for borders, -2 for padding
-
-// Truncate ALL text before rendering
-title = truncateString(title, maxTextWidth)
-subtitle = truncateString(subtitle, maxTextWidth)
-
-// Truncate content lines too
-for i := 0; i < availableContentLines && i < len(content); i++ {
-    line := truncateString(content[i], maxTextWidth)
-    lines = append(lines, line)
-}
-
-// Helper function
-func truncateString(s string, maxLen int) string {
-    if len(s) <= maxLen {
-        return s
-    }
-    return s[:maxLen-1] + "…"
-}
-```
+For example, a twelve-cell panel with two border cells and two padding cells leaves eight cells for text.
+If the terminal renders `東京` in four cells, `東京 2026` needs nine. With a one-cell ellipsis, `東京 20…` fits eight.
 
 ### Real-World Example
 
@@ -196,20 +149,11 @@ func (m model) handleLeftClick(msg tea.MouseMsg) (tea.Model, tea.Cmd) {
 └────────────────┘
 ```
 
-## Rule #4: Use Weights, Not Pixels
+## Rule #4: Divide flexible space by weight
 
-**Proportional layouts scale perfectly across all terminal sizes.**
-
-### The Problem
-
-Fixed pixel widths break when:
-- Terminal is resized
-- Different monitors have different dimensions
-- Users have portrait vs landscape terminals
-
-### The Solution: Weight-Based Layout (LazyGit Pattern)
-
-Instead of calculating pixel widths, assign **weights** to panels:
+Reserve fixed controls and gaps first. Use positive weights to divide the remaining cells.
+Assign the remainder to the last panel to avoid gaps from integer division.
+If the panels cannot fit their minimum widths, change the layout before allocating space.
 
 ```go
 // Calculate weights based on focus
@@ -259,14 +203,6 @@ rightWidth = 80 - 53 = 27
 └────────────────────────────────┴─────────────┘
 ```
 
-### Why This Works
-
-1. **Proportional** - Always maintains exact ratios
-2. **Simple** - No complex formulas, just division
-3. **Immediate** - No animations needed, instant resize
-4. **Flexible** - Change weight = instant layout change
-5. **Scalable** - Works at any terminal size
-
 ### Common Weight Patterns
 
 ```go
@@ -289,18 +225,10 @@ contentWeight, previewWeight := 3, 1  // 75/25
 
 ## Common Pitfalls
 
-### ❌ DON'T: Set explicit Height() on bordered styles
+### Match content height to the available rows
 
-```go
-// BAD: Can cause misalignment
-panelStyle := lipgloss.NewStyle().
-    Border(border).
-    Height(height)  // Don't do this!
-```
-
-**Why it's bad:** The height includes borders, making calculations confusing and error-prone.
-
-### ✅ DO: Fill content to exact height, let borders add naturally
+Check how the installed style accounts for borders and padding.
+If you fill the available rows yourself, limit the content to the visible rows before adding blank lines.
 
 ```go
 // GOOD: Fill content lines to exact height
@@ -331,63 +259,9 @@ if m.shouldUseVerticalStack() {
 }
 ```
 
-## Debugging Checklist
+## Debugging checklist
 
-When panels don't align or render incorrectly, check in this order:
-
-1. **Height accounting (Rule #1)**
-   - Did you subtract 2 for borders?
-   - Formula: `totalHeight - titleLines - statusLines - 2`
-
-2. **Text wrapping (Rule #2)**
-   - Is text wrapping to multiple lines?
-   - `maxWidth = panelWidth - 4`
-   - Truncate ALL strings explicitly
-
-3. **Mouse detection (Rule #3)**
-   - Vertical stack? → Use `msg.Y`
-   - Horizontal? → Use `msg.X`
-   - Match detection to layout mode
-
-4. **Weight calculations (Rule #4)**
-   - Using weights instead of pixels?
-   - Formula: `(totalWidth * weight) / totalWeights`
-
-## Decision Tree
-
-```
-Panel Layout Problem?
-│
-├─ Panels covering title/status bar?
-│  └─> Check height accounting (Rule #1)
-│      - Did you subtract 2 for borders?
-│      - Formula: totalHeight - titleLines - statusLines - 2
-│
-├─ Panels misaligned (different heights)?
-│  └─> Check text wrapping (Rule #2)
-│      - Is text wrapping to multiple lines?
-│      - maxWidth = panelWidth - 4
-│      - Truncate ALL strings explicitly
-│
-├─ Mouse clicks not working?
-│  └─> Check mouse detection (Rule #3)
-│      - Vertical stack? → Use msg.Y
-│      - Horizontal? → Use msg.X
-│      - Match detection to layout mode
-│
-└─ Accordion/resize janky?
-   └─> Check weight calculations (Rule #4)
-       - Using weights instead of pixels?
-       - Formula: (totalWidth * weight) / totalWeights
-```
-
-## Summary
-
-Follow these 4 rules and you'll avoid 90% of TUI layout bugs:
-
-1. ✅ **Always account for borders** - Subtract 2 before rendering
-2. ✅ **Never auto-wrap** - Truncate explicitly
-3. ✅ **Match mouse to layout** - X for horizontal, Y for vertical
-4. ✅ **Use weights** - Proportional scaling
-
-These patterns are battle-tested and will save you hours of debugging frustration.
+- **Overlapping panels.** Check the outer allocation and measured frame. Resize below the frame size.
+- **Unequal heights.** Check the row count after wrapping and test styled labels with wide characters.
+- **Incorrect clicks.** Compare the pointer position with the displayed panel bounds and gaps after a resize.
+- **Unequal splits.** Check that the panel widths and gaps sum to the available width.

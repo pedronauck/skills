@@ -14,7 +14,7 @@
 
 ## How to use this catalog
 
-Each entry has six fields:
+Each entry has five fields.
 
 - **Violation** — the symptom.
 - **Why wrong** — the consequence.
@@ -22,11 +22,11 @@ Each entry has six fields:
 - **Gate question** — the one short question to ask *before* committing the code.
 - **Evidence** — quoted source + URL.
 
-The five families are descriptive, not exhaustive — several entries span two families. The top seven are bolded in the SKILL.md gist; they cause the most damage in modern codebases, especially when AI agents author the tests.
+A failure can span several families. Start with the observed symptom.
 
 ## Top seven
 
-1. Mock-driven confidence (#25) — agent or human asserts on a value the same test wrote into a mock.
+1. [Mock-driven confidence](#mock-driven-confidence) — the test asserts the value it supplied to a mock.
 2. Brittle / implementation-detail selectors (#1) — tests bound to CSS classes, indices, xpath.
 3. Static `sleep` / fixed-timeout waits (#7) — top empirical flakiness cause (~45%).
 4. Test order dependency / hidden shared state (#8) — single most common root of correlated flake clusters.
@@ -122,7 +122,7 @@ Tests that test the test setup. The five entries from the original `test-antipat
 
 - **Violation.** `expect(screen.getByTestId('sidebar-mock')).toBeInTheDocument();`
 - **Why wrong.** Verifies the mock works, not the component. Test passes when mock is present, fails when it is not. Tells you nothing about real behavior.
-- **Fix.** Test the real component, or — when isolation is required — assert on the parent's behavior with the mocked child *present*, never on the mock itself.
+- **Fix.** Render the real child. Check the parent’s observable behavior.
 - **Gate.** Am I testing real component behavior or just mock existence?
 - **Evidence.** Original `test-antipatterns/SKILL.md` (this repository, pre-rewrite). Reinforced by *"Mocks are tools to isolate, not things to test."* (https://martinfowler.com/articles/practical-test-pyramid.html)
 
@@ -130,7 +130,7 @@ Tests that test the test setup. The five entries from the original `test-antipat
 
 - **Violation.** Mock returns a hand-coded shape that no longer matches the real service.
 - **Why wrong.** Tests pass against a fiction; production fails on first real call.
-- **Fix.** Contract tests (Pact) or generated fixtures from real responses; pair every mocked boundary with at least one integration test.
+- **Fix.** Check unit fixtures against the provider contract. Verify integration claims through the actual service or application.
 - **Gate.** When the real API changed last quarter, would this test have caught it?
 - **Evidence.** *"Tests can fail silently if mocked behavior drifts too far from how real services behave."* (https://qase.io/blog/a-comprehensive-guide-to-api-testing-best-practices-tools-challenges-and-more) *"Mocking is a decent strategy for testing specific behaviors, but it should not be used as a replacement for end-to-end testing."* (https://trunk.io/blog/the-ultimate-guide-to-flaky-tests)
 
@@ -138,7 +138,7 @@ Tests that test the test setup. The five entries from the original `test-antipat
 
 - **Violation.** Every child, hook, and provider mocked; the test renders only the parent's own JSX.
 - **Why wrong.** Stops testing the integration users depend on; integration bugs hide between mocks.
-- **Fix.** Default to real children; only mock for genuine isolation needs (slow I/O, randomness).
+- **Fix.** Use real children, hooks, and providers. Limit mocks to unit-test I/O boundaries.
 - **Gate.** What integration does this test still cover after I add this mock?
 - **Evidence.** *"Avoid Over-Mocking Child Components: Mocking too much can hide integration issues; prefer real child components."* (https://birdeatsbug.com/blog/cypress-component-testing)
 
@@ -154,7 +154,7 @@ Tests that test the test setup. The five entries from the original `test-antipat
 
 - **Violation.** Mock at a high level that the test secretly depends on for a side effect (e.g., writing a config file).
 - **Why wrong.** Mocked method had a side effect the test depended on; test passes for the wrong reason or fails mysteriously.
-- **Fix.** Run the test with the real implementation first, observe what side effects matter, then mock at the *lower* level (the slow / external operation) instead of the high-level method.
+- **Fix.** Identify the side effects the test needs. Keep those operations real. Mock only unrelated I/O in unit tests.
 - **Gate.** What side effects does the real method have, and does this test depend on any of them?
 - **Evidence.** Original `test-antipatterns/SKILL.md`; reinforced by Microsoft mocking guidance (https://learn.microsoft.com/en-us/dotnet/core/testing/unit-testing-best-practices).
 
@@ -166,7 +166,7 @@ The team-level and suite-level failure modes that compound over months.
 
 - **Violation.** Line% is the success criterion; trivial tests fill the gap.
 - **Why wrong.** Coverage measures executed code, not protected behaviors; rewards assertion-free or assertion-weak tests.
-- **Fix.** Use mutation testing on critical modules. Coverage is a floor, never a goal. Skip trivial code entirely.
+- **Fix.** Identify the failure each assertion detects. Use a targeted mutation if the evidence is unclear.
 - **Gate.** If I delete the body of this function, do the tests still pass?
 - **Evidence.** *"A high code coverage percentage isn't an indicator of success."* (https://learn.microsoft.com/en-us/dotnet/core/testing/unit-testing-best-practices) *"Code coverage tells you what code was executed, but not how well your tests can actually detect problems."* (https://testrigor.com/blog/understanding-mutation-testing-a-comprehensive-guide)
 
@@ -174,8 +174,8 @@ The team-level and suite-level failure modes that compound over months.
 
 - **Violation.** All cases use well-formed inputs; no invalid input, error path, empty state, or boundary tested.
 - **Why wrong.** Real bugs hide in malformed input and edges; scores look high but reliability does not.
-- **Fix.** Pair every happy-path test with one negative or boundary test. AI-generated suites are especially prone to this.
-- **Gate.** Have I tested empty, null, malformed, oversized input?
+- **Fix.** Add missing rejection, recovery, or boundary cases to the owning suite when the contract requires them.
+- **Gate.** Which relevant failures can the current suite miss?
 - **Evidence.** *"Evaluating only happy paths: If your task suite mostly contains well-formed inputs that the agent handles easily, you'll get high scores that don't reflect real-world performance. Deliberate adversarial testing is not optional."* (https://www.mindstudio.ai/blog/ai-agent-custom-benchmarks-evaluation)
 
 ### 17. Eternal `beforeAll` / shared setup across tests
@@ -206,7 +206,7 @@ The team-level and suite-level failure modes that compound over months.
 
 - **Violation.** E2E logs in via Google OAuth UI or scrapes a third-party page.
 - **Why wrong.** Slow; A/B variants break tests; rate-limited; bot-detected; flaky for reasons unrelated to the team's code.
-- **Fix.** Stub at the network layer; only test domains the team owns; use APIs, not UI, for third-party interactions.
+- **Fix.** Exercise the real application in an authorized test environment. Limit network stubs to unit tests.
 - **Gate.** Whose servers does this test depend on, and what happens when they change?
 - **Evidence.** *"Anti-Pattern: Trying to visit or interact with sites or servers you do not control."* (https://docs.cypress.io/app/core-concepts/best-practices)
 
@@ -250,13 +250,10 @@ The team-level and suite-level failure modes that compound over months.
 - **Gate.** Is this method called from any non-test path? Does this class own this resource's lifecycle?
 - **Evidence.** Original `test-antipatterns/SKILL.md`.
 
-### Integration tests as afterthought (original Anti-Pattern 5)
+### Missing integration evidence
 
-This one spans the whole catalog rather than naming a specific entry. The original framing:
-
-> Tests are part of implementation, not optional follow-up. Cannot claim complete without tests. Tests written alongside implementation catch issues early.
-
-Operational rule: a feature is not "done" until at least one integration-layer test exercises it against real systems — the same gate humans owe applies to coding agents.
+Verify the affected integration through an existing suite or the application itself.
+Report any boundary that you could not exercise. A new test file alone cannot verify an integration.
 
 ## Family E — AI-specific anti-patterns
 
@@ -266,7 +263,7 @@ These overlap with the families above but warrant their own naming because codin
 
 - **Violation.** Agent generates a test, mocks every dependency, asserts the mock's return — the test cannot fail unless the agent's mock setup contradicts itself. The test pins what the agent *thinks* the code does, not what production does.
 - **Why wrong.** *"Metric green, user red."* The agent is grading itself.
-- **Fix.** Apply the Mock Budget Rule: unit tests at I/O boundaries may mock the boundary only. A test that mocks every collaborator named in the SUT must also have one integration-layer companion test that exercises the same path without mocks. Forbid asserting on a value the same test body wrote into a mock.
+- **Fix.** Mock only I/O in unit tests. Check the actual transformation or error handling against an independent expectation.
 - **Gate.** If I deleted the real code under test and kept the mock, would this test still pass?
 - **Evidence.** Original `test-antipatterns/SKILL.md` framing; Yoshimoto et al., *Testing with AI Agents: An Empirical Study* (https://arxiv.org/html/2603.13724). *"AI-generated tests feature longer code and higher assertion density than human-written tests, while maintaining lower cyclomatic complexity."* — same paper.
 
@@ -282,7 +279,7 @@ These overlap with the families above but warrant their own naming because codin
 
 - **Violation.** Agent emits long tests with many assertions and very low cyclomatic complexity but no branch or edge coverage.
 - **Why wrong.** Verification density looks high; fault-detection capability is unverified; assertion-roulette debt accumulates.
-- **Fix.** Treat AI tests as junior PRs — review for assertion roulette, missing edge cases, and mutation-test the output.
+- **Fix.** Review missing edge cases. Use a targeted mutation when the failure detection remains unclear.
 - **Gate.** Did the agent test the *failure modes* of this code, or just walk the happy path twice?
 - **Evidence.** *"AI-generated tests exhibit longer code and higher density of assertions while maintaining lower cyclomatic complexity through linear logic."* (https://arxiv.org/html/2603.13724)
 
@@ -290,15 +287,15 @@ These overlap with the families above but warrant their own naming because codin
 
 - **Violation.** Agent writes tests that call lines without checking behavior.
 - **Why wrong.** Coverage gain is not a behavior gain. Coverage is a presence proxy, not a correctness oracle.
-- **Fix.** Negative companion rule — every agent-generated test ships with a negative counterpart that asserts the SUT *rejects* invalid input. If deleting the negative assertion still leaves the suite green, the negative was hollow.
-- **Gate.** If I delete the negative assertion, does the suite still pass for the positive?
+- **Fix.** Identify a plausible defect. Check that the test fails when that defect occurs.
+- **Gate.** Would an incorrect result or a missing rejection cause this test to fail?
 - **Evidence.** Yoshimoto et al. report AI-generated tests improve coverage in 75% of commits in some projects — without proportional behavior gains.
 
 ### Snapshot / golden-file abuse by agents
 
 - **Violation.** When agents generate snapshots, they freeze whatever the code happens to output now. The snapshot becomes a tautology.
 - **Why wrong.** Locks in implementation; reviewers do not read snapshot diffs.
-- **Fix.** Snapshot only for `PRODUCT_CONTRACT` artifacts the product itself ships (public API schema, generated SDK file). Forbid snapshots of formatted UI text, error messages, CSS literal values, internal JSON shapes. If uncertain, classify as `IMPLEMENTATION_DETAIL` by default and use specific matchers.
+- **Fix.** Use snapshots only when the artifact defines a product contract and existing checks cannot verify it.
 - **Gate.** Is this artifact a `PRODUCT_CONTRACT` or an `IMPLEMENTATION_DETAIL`?
 - **Evidence.** Original `test-antipatterns` framing + Anthropic eval guide caution about over-rigid grading (https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents).
 

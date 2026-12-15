@@ -12,28 +12,46 @@ The run's bookkeeping: one status enum, one incremental report per run, and the 
 
 ## The session status enum
 
-Every matrix row (one scenario within one session) carries exactly one of six values:
+Every matrix row (one scenario within one session) carries exactly one of seven values:
 
 | Status | Meaning | Terminal? |
 |---|---|---|
 | `Pending` | Not yet walked in this run | no |
 | `Pass` | Walked; expected observable confirmed per the evidence standard | yes |
-| `Fixed` | Failed, fix applied under the governor, retest passed | yes |
+| `Fail` | The defect remains open until a committed fix passes the retest. Link the bug. | yes |
+| `Fixed` | Confirmed fix with a commit and passing retest | yes |
 | `Skipped` | Deliberately cut from this run; reasoning recorded | yes |
-| `Blocked (needs human verify)` | Only completable by a human (real payment, external email/SMS, real OAuth account); exact instructions recorded | yes — waits on a person |
+| `Blocked (needs human verify)` | Missing prerequisite or human-only action. Record the exact prerequisite or verification. | yes — waits on a person |
 | `Blocked (human decision)` | Needs a product/design decision; escalated in Decisions for a Human | yes — waits on a person |
 
 No other values, no prose statuses, no `Pass*`-with-asterisk. Nuance goes in the row's Issue link or the report narrative. A run is closeable only when zero rows are `Pending`.
 
-Mapping to tracker enums (the qa-report state-schema reference, routed at Step 8 of the SKILL): `Pass` → `qa_status: pass`; `Fixed` → `pass` + `fix_status: fixed` + `retest_status: pass`; `Skipped` → `skipped`; the two Blocked → `blocked-verify` / `blocked-decision`; a failure not fixed this run → `fail` with `fix_status: pending`.
+Use the tracker fields in `qa-report`'s `references/state-schema.md`.
+
+| Row | `qa_status` | Additional fields |
+|---|---|---|
+| Pass | `pass` | Evidence from the session |
+| Fail | `fail` | Link `bug_ids`. Set `fix_status: pending` or `deferred` with a reason. For a committed fix awaiting verification, record its SHA, `fix_status: fixed`, and `retest_status: pending`. |
+| Fixed | `pass` | Record the real SHA in `fix_commits`, `fix_status: fixed`, and `retest_status: pass`. |
+| Skipped | `skipped` | Reason in report |
+| Blocked (needs human verify) | `blocked-verify` | Missing verification |
+| Blocked (human decision) | `blocked-decision` | Unresolved expected behavior |
+
+If a defect is clear, keep `Fail` even when its repair needs approval.
+Use a blocked status when you cannot determine the outcome.
+If a retest fails, reopen the bug. Keep `Fail` with `retest_status: fail` and `fix_status: pending` or `deferred`.
+If an uncommitted patch passes, keep the bug open, the row at `Fail`, and `fix_status: pending`.
+Keep any prior `retest_status: fail`. Otherwise, leave `retest_status` empty.
+Attach the replay as provisional evidence. Commit only with authorization. See `fix-loop.md`.
+For multiple rows on one scenario, preserve each observation. A later pass in another session cannot clear an unresolved failure.
 
 ## Report lifecycle
 
 One report per run at `<qa-docs-path>/reports/<YYYY-MM-DD>-<scope>.md` (`scope` = branch slug or cycle name, lowercased, non-alphanumerics collapsed to `-`). Template: `<qa-docs-path>/templates/report.md`, falling back to `assets/report-template.md`.
 
 - **Created the moment the session matrix exists** (Step 2) — scope, personas, flows, matrix all rows `Pending`. Not at the end.
-- **Updated incrementally**: after every session (row statuses, evidence, paper cuts) and after every fix (What Was Fixed, commit SHA). The on-disk report is the source of truth for resume — a run interrupted at session 3 of 7 restarts by reading the report, not by re-running sessions 1-2.
-- **Never overwritten across runs.** A new run on the same scope gets a new date-file; the old report is history.
+- **Updated incrementally**: after every session (row statuses, evidence, paper cuts) and after every fix (What Was Fixed, patch or commit). The on-disk report is the source of truth for resume — a run interrupted at session 3 of 7 restarts by reading the report, not by re-running sessions 1-2.
+- **Never overwritten across runs.** A new run on the same scope gets a new file. Add a suffix such as `-2` for a same-day collision.
 - **Final Status written last**, after the applicable checks: QA outcome, totals by impact tier, coverage, and limitations. For a QA-only request, state whether the scoped round is complete and what findings or blocked items remain. Add ready / not ready / ready-with-blocked-items only for a requested PR or release readiness decision, backed by that workflow's required evidence.
 
 ## Tracker write-back
@@ -63,7 +81,7 @@ Run before writing Final Status; every unmet item is either fixed or disclosed i
 ## Anti-patterns
 
 - **Report written at the end** — an interrupted run loses everything; the report exists before the first session or the run has no memory.
-- **Prose statuses** — "passed but flaky on retry" is not a status; it's a `Pass` with an Issue link or a `Fail`, decided honestly.
+- **Prose statuses** — "passed but flaky on retry" is not a status; record the initial failure and the retry separately.
 - **Batched write-back** — updating the tracker "later" is how rounds end without updating it at all.
 - **Green-by-omission** — an empty report section reads as "nothing found"; it must read as "not run", explicitly.
 - **New report file per resume** — resuming a run continues its existing dated report; only a new run gets a new file.

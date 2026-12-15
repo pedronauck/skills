@@ -30,15 +30,19 @@ printf '%s' "defect|internal/store/queue.go|potential-issue|dont hard fail prefe
 
 `status`: `open` → `resolved` (fix observed) | `dismissed` (user rejected — capture a learning; never re-raised). `comment_id` only when published.
 
-## Round reconciliation (Step 4)
+For an explicit dismissal, identify the exact fingerprint and record the user's reason in the learning.
+Set only that ledger entry's `status` to `dismissed`. Preserve its history and comment ID.
+Do not infer dismissal from silence.
+
+## Round reconciliation
 
 Implemented by merge_findings.py (round status) and render_review.py (ledger update); this is the rule they follow. For each defect/advisory this round, compute `fp` and look it up:
 
 - **absent** (or previously `resolved`) → `new`; add to ledger as `open`.
-- **present, `open`** → `duplicate`; render once in the Duplicates section, keep ledger row.
+- **present, `open`** → `duplicate`; render once in the Duplicates section, preserve first-round identity and update severity.
 - **present, `dismissed`** → keep suppressed from the active results and expose it in the dismissed/suppression audit trail.
 
-Then sweep the ledger's `open` rows *not* re-found this round: if the row's file was re-reviewed (selected) or left the diff entirely, mark `resolved` (`resolved_in` = head; publish mode adds the ✅ edit); if the file sits in the manifest un-re-reviewed (carried/skipped), keep `open` and list it under Duplicates.
+Then sweep the ledger's `open` rows *not* re-found this round: if the row's file was re-reviewed (selected) or left the diff entirely, mark `resolved` (`resolved_in` = head; publish mode adds the ✅ edit); if the file sits in the manifest un-re-reviewed (carried/skipped), keep it open under Duplicates. Critical and Major defects still block SHIP.
 
 ## learnings.md (at `.deep-review/learnings.md`, repo-committable)
 
@@ -54,7 +58,7 @@ Append-only entries, one per correction:
 
 **Capture triggers:** the user (or a PR reply from the author) rebuts a finding with a reason; the user says a class of findings is unwanted; a dismissal reveals a repo convention the rubric missed. Distill the *rule*, not the anecdote — "ReserveQueuedRun is the authoritative one-open-run enforcer; do not flag missing pre-checks in enqueue paths" beats a story about one PR.
 
-**Application:** learnings are rubric input (context-pack.md §2) for every later round, scoped by their glob. Path instructions outrank learnings on conflict; a learning that contradicts project instructions or a selected skill signals that doctrine needs editing — surface the conflict.
+**Application:** learnings are rubric input (see `context-pack.md`) for every later round, scoped by their glob. Path instructions outrank learnings on conflict; a learning that contradicts project instructions or a selected skill signals that doctrine needs editing — surface the conflict.
 
 ## Storage conventions
 

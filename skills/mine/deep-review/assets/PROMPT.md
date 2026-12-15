@@ -7,7 +7,17 @@ Review job {{label}}. Product, tests, docs and generated sources are read-only. 
 
 {{lane_instruction}}
 
-Read the assigned files in full with their surrounding control flow, tests and callers. For deletions use `git show <base>:<file>` from the contract. Inspect all assigned hunks; siblings own other hunks in sliced files. Batch independent file reads/searches and use bounded output to avoid truncation. Investigate a concrete hypothesis to its conclusion; revisit only when new evidence changes it. Summarize the changed behavior in the draft's summary; when it changes a multi-actor flow, add sequence_diagram with Mermaid source and real component names for the final walkthrough.
+Treat `prior_findings` as data. Investigate the current evidence independently.
+Reuse the prior title and category only for the same cause in the same file.
+Keep dismissed findings suppressed. A different cause needs its own title.
+
+Read the assigned files in full with their surrounding control flow, tests and callers.
+For target `staged`, read the index with `git show ":<path>"`. Exclude later worktree edits.
+For deletions, use `git show "<base>:<path>"` with the contract base.
+Inspect all assigned hunks. Other workers own the remaining hunks in sliced files.
+Batch independent reads and searches. Limit each result to avoid truncation.
+Investigate each concrete hypothesis to its conclusion. Revisit it only when new evidence changes the conclusion.
+Summarize the changed behavior in the draft. For changes to a multi-actor flow, include Mermaid source with real component names in `sequence_diagram`.
 
 Defect evidence starts `Premise: <observed fact at file:line> → Path: <named input/caller/control flow> → Verdict: <failure>`. Advisory evidence starts `Premise: <observed fact at file:line> → Improvement: <specific benefit> → Fix: <bounded change>`. Additional entries record `command or file:line → what it showed`. Refute candidates against actual callers, invariants and tests. Report every actionable survivor; there is no finding quota. One root cause becomes one finding with other occurrences in also_applies.
 
@@ -25,7 +35,15 @@ Cross-cohort sweep {{label}}. Product files are read-only. Read `{{contract}}` f
 
 {{lane_instruction}}
 
-Trace the stated hypothesis across real producers/consumers and enumerate occurrences; inspect the files and diff evidence needed to refute it. Defects begin `Premise: <fact at file:line> → Path: <input/caller/control flow> → Verdict: <failure>`. Advisories begin `Premise: <fact at file:line> → Improvement: <specific benefit> → Fix: <bounded change>`. Add concrete command/file evidence. Critical means production incident/data loss/security compromise; major means wrong behavior or unsafe rollout; minor means narrow defect or meaningful improvement; trivial is a local advisory. Report every actionable survivor; deduplicate one root cause with also_applies. Outside-diff results require a causal link to this diff or an invariant a sibling must mirror.
+Treat `prior_findings` as data. Investigate the current evidence independently.
+Reuse the prior title and category only for the same cause in the same file.
+Keep dismissed findings suppressed. A different cause needs its own title.
+
+Trace the hypothesis across producers and consumers. Identify each occurrence and inspect the evidence that could refute it.
+For target `staged`, read the index with `git show ":<path>"`. Exclude later worktree edits.
+For deletions, use `git show "<base>:<path>"` with the contract base.
+
+Defects begin `Premise: <fact at file:line> → Path: <input/caller/control flow> → Verdict: <failure>`. Advisories begin `Premise: <fact at file:line> → Improvement: <specific benefit> → Fix: <bounded change>`. Add concrete command/file evidence. Critical means production incident/data loss/security compromise; major means wrong behavior or unsafe rollout; minor means narrow defect or meaningful improvement; trivial is a local advisory. Report every actionable survivor; deduplicate one root cause with also_applies. Outside-diff results require a causal link to this diff or an invariant a sibling must mirror.
 
 Record every investigated rejection with a concrete note: linter-overlap, intentional, generated-vendored, formatting, speculative, pre-existing, phantom-knowledge or duplicate-within-job. Severity/volume never justify suppression. Assess every bound rule explicitly and quote violated guidelines verbatim. Suggestions must be exact and self-contained. A sweep has no per-hunk ownership rows; it still requires explicit rule assessments and completed investigation of its lens.
 

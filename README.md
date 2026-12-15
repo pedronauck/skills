@@ -1,6 +1,6 @@
 # Pedro Nauck's Skills
 
-A curated collection of **89 agent skills** for Claude Code and compatible AI coding assistants — **43 original** (⭐️), **33 hand-picked** (💎), and **13 marketing & business** (📣). Each skill provides domain-specific knowledge, best practices, and guided workflows that enhance an agent's ability to perform specialized tasks.
+This [catalogue](#skill-catalog) contains original, curated, and marketing skills for Claude Code, Codex, and compatible agents.
 
 ## Installation
 
@@ -38,19 +38,21 @@ Copy or symlink the skills you need into your Claude Code configuration:
 # Copy a single skill
 cp -r skills/mine/react ~/.claude/skills/react
 
-# Or symlink an entire bucket
-ln -s $(pwd)/skills/mine ~/.claude/skills/mine
+# Or link one package from the repository root
+ln -s "$PWD/skills/mine/react" ~/.claude/skills/react
 ```
 
 Skills are organized into three top-level buckets:
 
-- `skills/mine/` — 43 original skills authored in this repository (⭐️)
-- `skills/curated/` — 33 hand-picked skills, including locally authored skills (💎)
-- `skills/marketing/` — 13 marketing, business, and writing skills (📣)
+- `skills/mine/` — original skills from this repository (⭐️)
+- `skills/curated/` — selected skills, including local packages (💎)
+- `skills/marketing/` — marketing, business, and writing skills (📣)
 
 ## Usage
 
-Skills are automatically picked up by Claude Code when placed in the `~/.claude/skills/` directory. The agent matches tasks to relevant skills based on the `description` field in each `SKILL.md` frontmatter.
+Agents use the `name` and `description` in the frontmatter of `SKILL.md` to select a skill.
+The selected skill supplies the instructions. Its references and scripts support specific tasks.
+Check the source in the agent's catalogue if two installations share a name.
 
 ## What are Skills?
 
@@ -64,17 +66,17 @@ Skills are structured instruction sets that give AI agents deep expertise in spe
 
 Original skills authored in this repository.
 
-- **[agent-exploration](./skills/mine/agent-exploration)** — Dispatch scoped-write explorer subagents in parallel through the current harness's native subagent facility for multi-area research — each slice writes one seven-section analysis file, and the parent synthesizes a summary
+- **[agent-exploration](./skills/mine/agent-exploration)** — Coordinate native explorers for explicit requests for parallel research. Each explorer writes a scoped analysis. The parent combines the evidence.
 - **[app-renderer-systems](./skills/mine/app-renderer-systems)** — Domain feature systems organized under a `systems/` directory
-- **[architectural-analysis](./skills/mine/architectural-analysis)** — Deep architectural audit for dead code, duplication, anti-patterns, and code smells
+- **[architectural-analysis](./skills/mine/architectural-analysis)** — Audit architecture, dead code, duplication, and type confusion across a codebase
 - **[bubbletea](./skills/mine/bubbletea)** — Build terminal UIs with Go and Bubbletea -- Elm architecture, Lipgloss styling, dual-pane layouts, and reusable components
-- **[ci-speedup](./skills/mine/ci-speedup)** — Speed up a repo's GitHub Actions CI, deploy and release workflows without reducing coverage: per-job baseline from recent runs (read-only helper), then change scoping that fails closed, parallel jobs, content-addressed and default-branch-only caches, framework-native test sharding, one stable gate job and Ubicloud runners for private repos, delivered as one PR with before/after timings and owner follow-ups
+- **[ci-speedup](./skills/mine/ci-speedup)** — Measure GitHub Actions bottlenecks. Preserve coverage and verify changes with comparable CI runs.
 - **[ddd-master](./skills/mine/ddd-master)** — Assess DDD fit and model language, bounded contexts, and aggregates using scoped references and existing domain evidence
 - **[deep-review](./skills/mine/deep-review)** — Review branch diffs, working trees, and PRs with automated preparation, staged rule discovery, compact per-job assessments, targeted repairs, complete defect/polish coverage, and optional PR publication
-- **[deps-update](./skills/mine/deps-update)** — Upgrade every dependency of a Bun repo to latest (`bun update --recursive --latest`) in an isolated git worktree: baseline checks first, breaking-change research per major via context7 or release notes, code adapted until the checks match the baseline (no silencing, explicit hold-backs), then a PR in a fixed format (updated packages table, adaptations, reviewed-no-change, held back, before/after validation, risks)
+- **[deps-update](./skills/mine/deps-update)** — Upgrade all Bun dependencies in an isolated worktree. Compare failures with the baseline and report adaptations and held packages.
 - **[deslop](./skills/mine/deslop)** — Remove AI-generated code slop from the branch diff — unnecessary comments, abnormal defensive checks, `any` casts, deep nesting — before claiming a task complete or opening a PR
 - **[drizzle-safe-migrations](./skills/mine/drizzle-safe-migrations)** — Production-safe Drizzle migration workflows for schema changes
-- **[git-rebase](./skills/mine/git-rebase)** — Git rebase operations and merge conflict resolution with clean history
+- **[git-rebase](./skills/mine/git-rebase)** — Start or resume a rebase, resolve conflicts, and verify staged and unstaged changes without touching unrelated work
 - **[glassmorphism](./skills/mine/glassmorphism)** — Glass and Apple Liquid Glass interfaces on the web at reference quality: a material anatomy (thin light fill, one locked light direction expressed as rim + inset highlight + sheen + tinted shadow, optional grain), three ink modes chosen by backdrop luminance (white on light tint, white on smoked tint, dark ink on white frost) with measured contrast, a solid-first `glass.css` token system with reduced-transparency / forced-colors / print fallbacks, geometry-derived SVG displacement refraction for small controls (Chromium-only, with the filter-region and chromatic-pass traps), a runnable material lab with seven backdrops and a live contrast estimate, a 22-item reference board, rendering-cost budgets and triage, and conditional SwiftUI / visionOS / Fluent / Expo routes
 - **[golang-master](./skills/mine/golang-master)** — Go 1.21–1.26 engineering doctrine for any Go codebase — a ten-rule floor (error wrapping, goroutine ownership, context-first APIs, race-clean tests) plus branch-routed references: errors (sentinel vs typed, `%w` chains, single-handling rule, panic policy), concurrency (channel/mutex/atomic and WaitGroup/errgroup decision tables, `errgroup.SetLimit` pools, spawn checklist), context (cancellation discipline, `WithoutCancel` detachment, value hygiene), safety (nil interface trap, append aliasing, numeric truncation, defer-in-loop), interfaces & generics (consumer-side contracts, `cmp.Ordered` constraints), naming & style (anti-stutter, functional options, no `init()`), assertion-framework-free testing (table-driven, `synctest`, goleak, `b.Loop()`), pprof-first performance methodology, version-by-version modernization tables, and module layout. Supersedes the curated `golang-pro`
 - **[herdr-orchestration](./skills/mine/herdr-orchestration)** — Orchestrate Claude and Codex worker TUIs from a controller agent — one worker per named herdr tab, driven over the herdr socket CLI; supports plan-first delegation (Claude Code plan mode, Codex Plan mode) and native agent-status waits; controller owns assignment, state, conflict control, integration, and retirement (verified workers' tabs are closed, never left piled up); workers launch as interactive TUIs via `herdr agent start`
@@ -82,15 +84,15 @@ Original skills authored in this repository.
 - **[jev-engineering](./skills/mine/jev-engineering)** — Design and build use cases, POCs and production systems with TypeSafe's Jev decision model (System One): design modes and use-case archetypes, decision state, typed questions, Jev combined with generative models, workflows, retrieval and perception, aggregation and gates in code, evaluation and rollout; covers the jev-1.14 danger-zone features (images, Box, long context); ships dependency-free Python/TypeScript clients (TypeSafe API, OpenRouter Decisions, Vercel AI Gateway) and a POC skeleton
 - **[kb-yt-channel](./skills/mine/kb-yt-channel)** — Turn a YouTube channel into a Karpathy KB topic — resolves recent or full uploads, scaffolds `yt-channels` topics, ingests transcripts via `kb ingest youtube` (captions / auto / STT), and validates plus indexes the result
 - **[no-workarounds](./skills/mine/no-workarounds)** — Enforce root-cause fixes over workarounds, hacks, and symptom patches
-- **[pr-delivery](./skills/mine/pr-delivery)** — Open, update, and deliver PRs to the house standard: body from the repo template (enforced by a bundled `PR body` CI check), UI screenshots hosted in a public R2 bucket through a verified upload helper (never expiring GitHub attachments), CI rounds and review threads to green. Includes the assets to adopt the standard in a new repository.
-- **[product-demo](./skills/mine/product-demo)** — Record Screen Studio-style product demo clips of a running web app, driven by an agent: cursor, clicks, drag and zoom through a patched `showtime` pipeline (single-spring camera, straight cursor path, no click shrink), script rules for focus/zoom ordering, a motion-measurement script for rendered pixels, and a CompozyOS recording lab. Requires the `showtime` skill installed alongside
-- **[proto-spec-ui](./skills/mine/proto-spec-ui)** — Prototype a spec's screens in the proto gallery (`@protohq/cli`) to a reviewed quality bar distilled from 100+ gallery comments: reference research before drawing, one gallery entry per real screen, components shaped by the information they carry (never a default KPI strip + table), roomy density and calm surfaces, product components before hand-made ones, conductor visual QA before review, comment rounds that fix the whole class of a problem, and prototype-to-implementation parity. Companion to the `proto` and `proto-apply-comments` skills
-- **[qa-execution](./skills/mine/qa-execution)** — Run scoped dogfooding through public product interfaces, record findings in living QA docs, and repair within authorization; assess PR or release readiness when included in the request
-- **[qa-report](./skills/mine/qa-report)** — Plan real-user QA as living repo docs: owns the canonical `docs/qa/` tree, merge-safe by construction — content-addressed ids and one file per scenario/bug/charter, so parallel branches never contend (enum-disciplined scenario tracker materialized into a gitignored `state.csv` view, global bug registry with the five-tier user-impact rubric, project personas, journey flowcharts, session charters, coverage taxonomy, automation backlog). Maps every user-visible change as a Mermaid journey flow *before* deriving scenarios (flows-before-matrix), plans persona×journey×tour session charters by cadence tier (smoke/targeted/full/sanity), and enforces "every journey walked by a persona this cycle" completeness — sessions, not test-case accumulation.
+- **[pr-delivery](./skills/mine/pr-delivery)** — Draft, update, or deliver PRs. Full delivery covers the repository template, R2 screenshots for UI changes, CI on the final head, and review threads. Includes adoption assets.
+- **[product-demo](./skills/mine/product-demo)** — Record a running web app with a separate `showtime` installation. Direct the cursor and zoom, then check motion in the rendered clip.
+- **[proto-spec-ui](./skills/mine/proto-spec-ui)** — Prototype or review spec screens in the `@protohq/cli` gallery. The `proto` and `proto-apply-comments` integrations are optional.
+- **[qa-execution](./skills/mine/qa-execution)** — Run planned QA sessions through public interfaces. Record evidence, findings, and authorized repairs. Report readiness only when requested.
+- **[qa-report](./skills/mine/qa-report)** — Maintain QA plans, personas, journey maps, session charters, scenarios, and the bug registry in one durable tree. Use `qa-execution` for live sessions.
 - **[react](./skills/mine/react)** — React 19 under the React Compiler — the Rules of React as a build-time contract (purity, immutability, refs, globals, static components) with each rule mapped to its `eslint-plugin-react-hooks` v7 lint rule, a memoization decision table for when `useMemo`/`useCallback`/`memo` still earn their place, the full bail-out catalogue (three hard syntax errors plus the silent `Todo` skips) with `"use no memo"` bisection and DevTools/healthcheck detection, compiler setup per bundler and incremental adoption, effects (anti-pattern catalogue, `useEffectEvent`, `useSyncExternalStore`), component and composition patterns, React 19 TypeScript migration (`ref` as prop, `React.JSX`, `useRef` arity) with codemods, state placement plus interior-mutability libraries, React 19/19.2 APIs (`use()`, Actions, `useOptimistic`, `<Activity>`, metadata, `cacheSignal`), and Vitest/RTL v16 testing
 - **[refactoring-analysis](./skills/mine/refactoring-analysis)** — Identify refactoring opportunities using Martin Fowler's code smells catalog with prioritized reports
 - **[rust-best-practices](./skills/mine/rust-best-practices)** — Unified Rust guidelines covering ownership, error handling, async/Tokio, traits, testing, performance, clippy, and documentation
-- **[spec-peer-review](./skills/mine/spec-peer-review)** — Optional cross-LLM peer review of a spec (TechSpec/design doc/RFC/PRD) via Compozy — an independent model writes one scoped findings file (blockers/nits + READY/BLOCKED/NEEDS_REWORK) for user-directed incorporation. Project-agnostic with configurable `--ide`/`--model`/`--reasoning` runtime, six tech-agnostic quality markers, and auto-discovered project rules
+- **[spec-peer-review](./skills/mine/spec-peer-review)** — Request an independent review of a saved design. Validate one findings artifact per round and apply selected findings.
 - **[storybook-stories](./skills/mine/storybook-stories)** — Create, update, or refactor Storybook stories following project patterns
 - **[tailwindcss](./skills/mine/tailwindcss)** — Tailwind CSS v4 patterns, design tokens, and tailwind-variants
 - **[tanstack](./skills/mine/tanstack)** — TanStack Query, Router, Start, and Form patterns for React — query keys, caching, live invalidation, mutations, prefetching, SSR/offline, file-based routes, search params, loaders, server functions and selective SSR, and Form validation
@@ -107,7 +109,7 @@ Original skills authored in this repository.
 - **[writing-skills](./skills/mine/writing-skills)** — Create, refactor, and debug agent skills: concise discovery descriptions, conditional reference loading, package authoring, static metadata checks, and diagnosis of missed references
 - **[writing-tech-post](./skills/mine/writing-tech-post)** — Draft and edit engineering posts with supported claims, conditional structure/voice references, and publication checks scoped to the requested artifact
 - **[xstate-store](./skills/mine/xstate-store)** — `@xstate/store` v4 event-driven state for TypeScript — a primitive-selection table (store / store logic / atom / XState machine), store core (transitions, `trigger`/`can`, Immer), `enqueue` effects with the synchronous-determinism rule, Standard Schema contracts plus opt-in `validateSchemas()`, selectors and atoms (derived, reducer, config, async), `createStoreLogic` with input and named selectors, the `persist` / `undoRedo` / `reset` extensions, `@xstate/store-react` v2 hooks with scope guidance, pure-`transition()` testing and `fromStore` XState interop, and a v3 → v4 migration path (plus a Zustand concept map). Every sample typechecked against 4.2.2
-- **[yc-apply](./skills/mine/yc-apply)** — Drive a Y Combinator batch application end-to-end through a 10-phase workspace — captures the live YC form, profiles founders and stress-tests the idea via an embedded grill loop, runs a mandatory 5-agent parallel external-research pass on the startup, drafts every field with a buzzword scanner and a provenance-labeled accepted-answer rubric, generates founder-video bullet notes (no script), enforces a script-checked 10-check pre-submit gate, then unlocks a post-invite interview-prep simulator and reapplicant delta tracking. Built from 84 YC essays + 28 interview transcripts
+- **[yc-apply](./skills/mine/yc-apply)** — Prepare or review a Y Combinator application. Use the current form and founder evidence for answers, video notes, submission checks, or reapplication.
 - **[yt-master](./skills/mine/yt-master)** — Plan, package (title + thumbnail), script, and optimize YouTube videos by combining two complementary methodologies (pt-BR): **Escola Para Youtubers** (Caique — 50 transcripts; packaging-first / algorithm) and **Camilo Coutinho** (20-yr veteran — 100 transcripts; search SEO, sustainable production system, channel decisions), validated by real cross-channel metrics — the embrulho-primeiro production pyramid, 3 psychological thumbnail triggers (FOMO / pain+solution / objection-break) plus a data-driven post-publish thumbnail-swap, 8 metric-backed title formulas plus the 3 verbs (findable/clickable/shareable), a ≤30s hook with a named-technique library, block-based script template, the Problem-vs-Ambition payoff axis and an unblock gate (brain dump / camera fear), the 5-stage algorithm funnel (Impression → CTR → Retention → Satisfaction → Session) with myth-vs-reality and two discovery channels (internal funnel + Google search: 5-block description, rankable chapters, playlists), monetization & growth (YPP, YouTube Shopping, operational Brand Connect, sustainable production system "Fortaleza de Vídeos", community 15-min/day, dark/AI demonetization gate, copyright), channel decisions (naming, audience collision, restart/migrate), a publication checklist, and read-only `ctr-baseline.py` + `title-check.py` helpers
 
 ### Curated 💎
@@ -116,15 +118,15 @@ Hand-picked skills maintained in this repository, including locally authored ski
 
 - **[agent-browser](./skills/curated/agent-browser)** — Automate browser interactions for testing, form filling, and data extraction
 - **[ai-sdk](./skills/curated/ai-sdk)** — Vercel AI SDK for building AI-powered features
-- **[autoresearch](./skills/curated/autoresearch)** — Autonomously optimize any skill by running evals, mutating prompts, and keeping improvements
+- **[autoresearch](./skills/curated/autoresearch)** — Run an explicit skill optimization experiment with a baseline, binary evals, and a finite budget.
 - **[centrifugo](./skills/curated/centrifugo)** — Centrifugo real-time messaging -- WebSocket PUB/SUB, channels, JWT auth, scaling
 - **[context7](./skills/curated/context7)** — Retrieve up-to-date technical documentation, API references, and code examples for any library via Context7 CLI
 - **[documentation-writer](./skills/curated/documentation-writer)** — Diátaxis-guided technical writing across tutorials, how-to guides, reference, and explanation quadrants
 - **[effect-ts](./skills/curated/effect-ts)** — Effect-TS code including setup, data modeling, error handling, and `Context.Tag`
-- **[electron-builder](./skills/curated/electron-builder)** — Electron packaging, code signing, auto-updates, and release workflows
-- **[electron-dev](./skills/curated/electron-dev)** — Electron development with Electron Vite and Builder -- main/renderer processes, IPC
-- **[electron-release](./skills/curated/electron-release)** — Electron production builds, notarization, auto-updates, and releases
-- **[es-toolkit](./skills/curated/es-toolkit)** — Modern utility library as a lodash replacement -- array, object, string operations
+- **[electron-builder](./skills/curated/electron-builder)** — Configure packaging targets, hooks, signing, and updates in electron-builder
+- **[electron-dev](./skills/curated/electron-dev)** — Develop Electron apps with Electron Vite, IPC, preload scripts, and native modules
+- **[electron-release](./skills/curated/electron-release)** — Manage the Electron release pipeline from CI builds to distribution and updates
+- **[es-toolkit](./skills/curated/es-toolkit)** — Use the specified es-toolkit utilities and check behavior when replacing existing helpers.
 - **[hono](./skills/curated/hono)** — Hono framework development with documentation search and API reference
 - **[inngest](./skills/curated/inngest)** — Serverless background jobs, event-driven workflows, and durable execution
 - **[lesson-learned](./skills/curated/lesson-learned)** — Extract software engineering lessons from git history and recent code changes
@@ -134,7 +136,7 @@ Hand-picked skills maintained in this repository, including locally authored ski
 - **[obsidian-cli](./skills/curated/obsidian-cli)** — Interact with Obsidian vaults via CLI -- read, create, search, manage notes, and develop plugins
 - **[obsidian-markdown](./skills/curated/obsidian-markdown)** — Obsidian Flavored Markdown with wikilinks, embeds, callouts, properties, and tags
 - **[qmd](./skills/curated/qmd)** — Search markdown knowledge bases, notes, and documentation using QMD
-- **[requirements-clarity](./skills/curated/requirements-clarity)** — Clarify ambiguous requirements through focused dialogue before implementation
+- **[requirements-clarity](./skills/curated/requirements-clarity)** — Conduct a requested requirements interview. Use the scored PRD workflow only on request.
 - **[sentry-cli](./skills/curated/sentry-cli)** — Sentry CLI for interacting with Sentry from the command line
 - **[shadcn](./skills/curated/shadcn)** — Building UI components with shadcn/ui, Radix UI primitives, and design tokens
 - **[systematic-debugging](./skills/curated/systematic-debugging)** — Root-cause investigation before proposing fixes for bugs or test failures
@@ -155,10 +157,10 @@ Marketing, sales, business, and writing skills.
 - **[alex-hormozi-pitch](./skills/marketing/alex-hormozi-pitch)** — Create irresistible offers using Hormozi's $100M Offers methodology
 - **[brand-storytelling](./skills/marketing/brand-storytelling)** — Craft compelling brand narratives and positioning
 - **[content-research-writer](./skills/marketing/content-research-writer)** — Writing partner for research, outlining, drafting, and refining content
-- **[copywriting](./skills/marketing/copywriting)** — Conversion copywriting for marketing pages, CTAs, and headlines
-- **[fundraising](./skills/marketing/fundraising)** — Plan and run early-stage fundraising with pitch narrative, investor pipeline, and outreach
+- **[copywriting](./skills/marketing/copywriting)** — Write or revise landing page copy, pricing pages, CTAs, and headlines.
+- **[fundraising](./skills/marketing/fundraising)** — Prepare a complete Fundraising Pack for an early-stage raise. This local adaptation of a retired package routes individual tasks to the available `vc-*` skills and also works independently.
 - **[google-ads](./skills/marketing/google-ads)** — Query, audit, and optimize Google Ads campaigns
-- **[hormozi-ad-factory](./skills/marketing/hormozi-ad-factory)** — Generate 150-750+ ad variations using Hormozi's combinatorial Hook x Meat x CTA framework
+- **[hormozi-ad-factory](./skills/marketing/hormozi-ad-factory)** — Generate ad scripts and test variants with Hormozi’s Hook × Meat × CTA method.
 - **[humanizer](./skills/marketing/humanizer)** — Remove signs of AI-generated writing from text
 - **[professional-communication](./skills/marketing/professional-communication)** — Technical communication for emails, team messaging, and meeting agendas
 - **[promo-video](./skills/marketing/promo-video)** — Create promotional videos using Remotion with AI voiceover and background music
@@ -189,31 +191,58 @@ skills/<bucket>/<skill-name>/
 
 ### Updating imported skills
 
-Third-party skills are tracked in [`upstream/sources.json`](./upstream/sources.json), including original repositories, renamed skills, and sources that are retired or still unverified. Keep their published files in `skills/` and use the maintainer command:
+The [manifest](./upstream/sources.json) records each imported package, its source, its published name, and its status.
+Use `make status` for the offline inventory. Use `make check` to compare verified packages with their remote sources.
+A difference causes `make check` to return a nonzero status. Review the output before an update.
 
 ```bash
-make check
-make update
-# Or update one skill:
+make check BUCKET=curated
 make update SKILL=context7
 ```
 
-Use `make status` for the offline inventory, `make check BUCKET=curated` to select a bucket, and `make` to see all shortcuts.
-
-This runs the native `npx skills add` in isolated staging projects, preserves bucket paths and published names, and protects subsequent local edits. It uses separate catalogue locks under `upstream/`; the root development-environment lock is untouched. See [the maintenance guide](./docs/upstream-skills.md) for setup, backups, source exceptions, and adding a new tracked skill. Bare `npx skills check` is not a read-only catalogue check in the pinned CLI version.
+Use `make update` to update all verified packages. The updater runs `npx skills add` in isolated staging directories.
+It checks the source and published name before it replaces a package. It refuses to overwrite local edits.
+The updater uses the locks under `upstream/`. It leaves the root lock and local links unchanged.
+Bare `npx skills check` can modify active installations. See [the maintenance guide](./docs/upstream-skills.md) for backups, exceptions, and initial imports.
 
 ### Adding skills
 
-To add a new skill:
+1. Choose a unique lowercase directory name with hyphens between words.
+2. For `curated` or `marketing`, record the source in [the manifest](upstream/sources.json). Follow the [maintenance guide](docs/upstream-skills.md) for imports.
+3. For a local skill, set `name` to the directory name in the frontmatter of `SKILL.md`.
+   Use `description` to distinguish the task from the nearest alternative. The [writing-skills](skills/mine/writing-skills) skill covers package design.
+4. Keep required constraints in the skill. Link task-specific procedures and examples relative to the package.
+5. Add one alphabetical entry to the appropriate section of the [catalogue](#skill-catalog). The Claude command `/update` edits this index only.
 
-1. Create a directory under the appropriate bucket with a lowercase, hyphenated name:
-   - `skills/mine/` — original work authored here
-   - `skills/curated/` — hand-picked, high-quality community skills you maintain
-   - `skills/marketing/` — marketing, sales, business, or writing skills
-2. Add a `SKILL.md` with proper frontmatter (`name` and `description` fields)
-3. Include reference material, examples, and templates as needed
-4. Follow the conventions documented in `skills/mine/writing-skills/SKILL.md`
+### Checking discovery
+
+Use `make check-links` to check `.agents/skills` and `.claude/skills` without changing them.
+It detects missing or stale catalogue links, duplicate links to a package, and conflicting installations.
+Run `make link` after package or metadata changes, including upstream updates. Agents can cache descriptions until the link changes.
+Both commands preserve unrelated installations. They reject duplicate directory names and check each published `name` against its package directory.
+For an imported alias, use the local name that the updater publishes.
+
+Count one package per `skills/<bucket>/<directory>/SKILL.md`. Some scanners also list nested copies.
+For example, `humanizer` includes a copy for the GitHub CLI. Keep the upstream package intact.
+
+In managed Compozy sessions, check the source directory returned by `compozy__skill_view`.
+Local links and the runtime catalogue can differ. An authorized workspace source in `skills.custom_sources` can point to `skills`.
+Preserve existing sources and remove temporary entries after verification. Respect session access restrictions.
+
+Check the affected bucket with the CLI version from [the manifest](upstream/sources.json).
+For example, this command lists the original skills without installing them.
+
+```bash
+npx --yes skills@1.5.26 add ./skills/mine --list
+```
+
+Check the published name and description in the result. Test the relevant workflow from the package directory or an isolated installation.
+Verify that its references resolve and that its scripts produce the expected result.
+
+Run `make test` for discovery, updates, deep review, spec review, QA migration, rebase, and PR body checks. Use `make help` for individual suites.
 
 ## License
 
-The original skills in `skills/mine/` are released under the [MIT License](LICENSE). Skills in `skills/curated/` and `skills/marketing/` come from other authors and keep the license of their upstream repository; each one's source is recorded in [`upstream/sources.json`](upstream/sources.json), and any license file shipped upstream stays in the skill folder.
+The [MIT License](LICENSE) covers the original skills in `skills/mine/`.
+Imported skills keep their upstream licenses and license files.
+The [manifest](upstream/sources.json) distinguishes local packages from imported packages in `curated` and `marketing`.

@@ -1,107 +1,42 @@
-#!/bin/bash
+#!/usr/bin/env bash
+# Report the unmerged index entries and preview the first conflict in each file.
+set -euo pipefail
 
-# analyze-conflicts.sh
-# Analyzes git rebase conflicts and provides detailed information
-# Usage: bash analyze-conflicts.sh
-
-set -e
-
-echo "🔍 Git Rebase Conflict Analyzer"
-echo "======================================"
-echo ""
-
-# Check if we're in a rebase
-if [ ! -d ".git/rebase-merge" ] && [ ! -d ".git/rebase-apply" ]; then
-    echo "❌ No active rebase detected"
-    echo "Start a rebase first: git rebase origin/main"
-    exit 1
+root=$(git rev-parse --show-toplevel)
+cd "$root"
+merge=$(git rev-parse --git-path rebase-merge)
+apply=$(git rev-parse --git-path rebase-apply)
+if [[ ! -d "$merge" && ! -f "$apply/rebasing" ]]; then
+  echo "No active rebase. Check git status and the requested target." >&2
+  exit 1
 fi
 
-echo "✓ Active rebase detected"
-echo ""
+if [[ -f "$merge/msgnum" && -f "$merge/end" ]]; then
+  printf 'Rebase step %s of %s\n' "$(<"$merge/msgnum")" "$(<"$merge/end")"
+fi
 
-# Get conflicting files
-echo "📋 Conflicted Files:"
-CONFLICTED_FILES=$(git diff --name-only --diff-filter=U)
-CONFLICT_COUNT=$(echo "$CONFLICTED_FILES" | wc -l)
-
-echo "   Found $CONFLICT_COUNT file(s) with conflicts:"
-echo "$CONFLICTED_FILES" | sed 's/^/   - /'
-echo ""
-
-# Analyze each conflict
-echo "🔎 Conflict Analysis:"
-echo ""
-
-for file in $CONFLICTED_FILES; do
-    echo "📄 File: $file"
-    
-    # Count conflict markers
-    MARKER_COUNT=$(($(grep -c "<<<<<<" "$file" || echo 0)))
-    echo "   Conflict sections: $MARKER_COUNT"
-    
-    # Show file size
-    FILE_SIZE=$(wc -c < "$file")
-    echo "   File size: $FILE_SIZE bytes"
-    
-    # Show line count
-    LINE_COUNT=$(wc -l < "$file")
-    echo "   Total lines: $LINE_COUNT"
-    
-    # Check for conflict markers
-    if grep -q "<<<<<<" "$file"; then
-        echo "   Status: ⚠️  UNRESOLVED (has conflict markers)"
-        
-        # Show first conflict
-        FIRST_CONFLICT=$(grep -n "<<<<<<" "$file" | head -1 | cut -d: -f1)
-        echo "   First conflict at line: $FIRST_CONFLICT"
-        
-        # Show context around first conflict (3 lines before and after markers)
-        echo "   Context:"
-        sed -n "$((FIRST_CONFLICT-3)),$((FIRST_CONFLICT+10))p" "$file" | \
-            sed 's/^/      /'
-    else
-        echo "   Status: ✓ RESOLVED (no conflict markers)"
+# A path remains unmerged until Git records its resolution, even without markers.
+git diff --name-only --diff-filter=U -z | {
+  count=0
+  while IFS= read -r -d '' file; do
+    count=$((count + 1))
+    printf 'Unmerged path: %s\n' "$file"
+    if [[ ! -f "$file" || -L "$file" ]]; then
+      echo "Inspect the index stages for this path."
+      continue
     fi
-    
-    echo ""
-done
 
-# Summary
-echo "📊 Summary:"
-UNRESOLVED=$(for f in $CONFLICTED_FILES; do
-    grep -l "<<<<<<" "$f" 2>/dev/null || true
-done | wc -l)
-
-RESOLVED=$((CONFLICT_COUNT - UNRESOLVED))
-
-echo "   ✓ Resolved: $RESOLVED"
-echo "   ⚠️  Unresolved: $UNRESOLVED"
-echo ""
-
-# Get rebase progress
-if [ -f ".git/rebase-merge/msgnum" ]; then
-    CURRENT=$(cat .git/rebase-merge/msgnum)
-    TOTAL=$(cat .git/rebase-merge/end)
-    echo "📈 Rebase Progress: $CURRENT / $TOTAL commits"
-    echo ""
-fi
-
-# Suggestions
-echo "💡 Next Steps:"
-if [ "$UNRESOLVED" -gt 0 ]; then
-    echo "   1. Edit conflicted files and resolve all markers"
-    echo "   2. Run: bash scripts/validate-merge.sh"
-    echo "   3. Run: npm run lint && npm test"
-    echo "   4. Run: git add ."
-    echo "   5. Run: git rebase --continue"
-else
-    echo "   1. All conflicts appear resolved!"
-    echo "   2. Run: bash scripts/validate-merge.sh"
-    echo "   3. Run: npm run lint && npm test"
-    echo "   4. Run: git add ."
-    echo "   5. Run: git rebase --continue"
-fi
-
-echo ""
-echo "✅ Analysis complete"
+    awk '/^<<<<<<< / { if (!first) first = NR; sections++ }
+         END { print sections + 0, first + 0, NR }' < "$file" |
+    while read -r sections first lines; do
+      printf 'Sections: %s, lines: %s, bytes: %s\n' "$sections" "$lines" "$(wc -c < "$file")"
+      if (( first > 0 )); then
+        start=$((first > 3 ? first - 3 : 1))
+        printf 'First conflict at line %s\n' "$first"
+        sed -n "${start},$((first + 10))p" < "$file"
+      fi
+    done
+  done
+  printf 'Unmerged paths: %s\n' "$count"
+}
+echo "Review the index and stage only resolved paths. Check the staged diff before continuing."

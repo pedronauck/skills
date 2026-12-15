@@ -2,7 +2,7 @@
 
 Use only when this slice addresses an unresolved application claim. `N/A — <reason>` is valid for an inapplicable slice; no URL or quotation is required for an explicit evidence gap. Never fabricate evidence to fill the schema.
 
-Use this as a focused research brief only when its question is unresolved. Substitute `{{...}}` from existing context; local research is sufficient for a narrow question. Delegate independent slices only when their scope warrants it.
+Use existing context for `{{...}}`. Research the open question directly. Delegate independent questions only with authorization.
 
 ---
 
@@ -14,7 +14,7 @@ You are mapping the competitive landscape for a startup applying to Y Combinator
 **Write to (the ONLY path you may write):** `{{WORKSPACE}}/04_research/02_competitive-landscape.md`
 **Do NOT write anywhere else. Do NOT edit existing files.**
 
-**Investigate** (use WebSearch + WebFetch):
+**Investigate** (use available sources and verify missing or stale facts):
 - Direct competitors (same problem, same buyer). For each: positioning, traction signals, funding, founding year.
 - Indirect competitors / substitutes (the status-quo workaround, the spreadsheet, the incumbent tool).
 - Recent funding rounds and recent shutdowns in this space (last 24 months).
@@ -44,4 +44,4 @@ You are mapping the competitive landscape for a startup applying to Y Combinator
 (Every source URL, one per line.)
 ```
 
-Frame findings to feed the YC answer "Who are your competitors? What do you understand that they don't?" Never conclude "no competitors" — find the substitute. Stay within this slice; do not size the market or profile founders (other agents own those).
+Frame findings to feed the YC answer "Who are your competitors? What do you understand that they don't?" Never conclude "no competitors" — find the substitute. Stay within this slice. Do not size the market or profile founders.

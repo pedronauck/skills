@@ -1,11 +1,11 @@
 ---
 name: vc-pitch-deck
-description: "Create, review, or revise investor decks and individual slides, including send-ahead, presented, and demo-day variants. vc-strategy owns fundraising strategy/narrative; vc-outreach owns investor outreach and meetings."
+description: "Create an investor pitch deck or individual slides. Review or revise an investor deck or selected slides. Covers send-ahead, presented, and demo-day variants."
 ---
 
 # VC Pitch Deck
 
-Create or improve the requested deck artifact. For an existing deck or one slide, work from the supplied narrative and facts; do not restart a full fundraising strategy exercise.
+Use the supplied narrative and facts for the requested slides. Use `vc-strategy` for fundraising strategy and `vc-outreach` for investor outreach when available. Only include those tasks if the user requests them.
 
 1. Resolve the audience, format, and intended decision from context. Identify the evidence available and consequential missing facts.
 2. For a new deck, use the relevant sequence in `references/sequences-and-variants.md`; choose the slides the story needs, not a fixed count or five separate variants.

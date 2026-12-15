@@ -1,6 +1,6 @@
 # Meat Format Reference
 
-Detailed structures, length guidelines, and tips for each of the five meat formats. Each meat must be self-contained — it should work when paired with any hook and any CTA.
+Choose the structure and length for the requested format. Keep each meat self-contained. Pair it with hooks and CTAs that match its promise and audience.
 
 ## 1. Demonstration Meat
 

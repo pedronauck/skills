@@ -1,33 +1,22 @@
 ---
 name: shadcn
-description: Best practices for building UI components with shadcn/ui. Use when creating, customizing, or styling components with shadcn, working with Radix UI primitives, implementing design tokens, or following compound component patterns.
+description: "Create or customize shadcn/ui components, including Radix primitives, design tokens, and compound components within a shadcn/ui project."
 allowed-tools: Read, Grep, Glob
 ---
 
-# Shadcn UI Developer Guide
+# Shadcn UI
 
-This skill provides guidelines, patterns, and best practices for working with shadcn/ui components in this project.
+Use the project’s existing component implementation, public API, and token source.
+Check the relevant section of `references/patterns.md` for variants, composition, accessibility, or theming.
+For utility styling, use `tailwindcss` when available.
 
-## Quick Start
+## Design tokens
 
-1. **Core Patterns**: Read `references/patterns.md` for comprehensive styling, theming, and component patterns.
-2. **Tailwind Integration**: For Tailwind CSS patterns, use the `tailwindcss` skill.
+Use semantic tokens for theme changes. Map these examples to the project’s actual tokens.
 
-## Core Philosophy
-
-- **Ownership**: Shadcn is copy-paste, not a dependency - you own the code.
-- **Customization**: Components are meant to be modified for your needs.
-- **Accessibility**: Built on Radix UI primitives for proper accessibility.
-- **Flexibility**: Styled with Tailwind CSS for easy customization.
-
-## Critical: Design Token Usage
-
-**Always use design system tokens for theme switching compatibility:**
-
-**Required tokens:**
 - Backgrounds: `bg-background`, `bg-card`, `bg-muted`, `bg-popover`
 - Text: `text-foreground`, `text-muted-foreground`, `text-card-foreground`
-- Borders: `border-border`, `border-input`, `border-ring`
+- Borders and focus: `border-border`, `border-input`, `ring-ring`
 - Actions: `bg-primary text-primary-foreground`, `bg-secondary text-secondary-foreground`
 - States: `bg-destructive text-destructive-foreground`, `bg-accent text-accent-foreground`
 
@@ -37,17 +26,13 @@ This skill provides guidelines, patterns, and best practices for working with sh
 
 ### Adding Components
 
-Use the CLI to add components, then customize as needed:
-
-```bash
-npx shadcn@latest add button card dialog
-```
+Check the component inventory before adding a primitive. Use the project’s CLI and package manager for authorized additions.
 
 ### Extending Components
 
 Add custom props and variants while preserving accessibility:
 
-```typescript
+```tsx
 export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof buttonVariants> {
@@ -55,12 +40,12 @@ export interface ButtonProps
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, loading, children, ...props }, ref) => {
+  ({ className, variant, size, loading, disabled, children, ...props }, ref) => {
     return (
       <button
         className={cn(buttonVariants({ variant, size, className }))}
         ref={ref}
-        disabled={loading || props.disabled}
+        disabled={loading || disabled}
         {...props}
       >
         {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
@@ -111,7 +96,7 @@ Never remove Radix UI's accessibility attributes:
 
 ## Theming
 
-Use CSS variables for all color values in `globals.css`:
+Use the project’s theme source and color format. This example uses HSL channels in `globals.css`.
 
 ```css
 @layer base {
@@ -127,14 +112,8 @@ Use CSS variables for all color values in `globals.css`:
 }
 ```
 
-## Validation Checklist
+## Verification
 
-Before finishing a task involving shadcn/ui:
-
-- [ ] Verify all colors use design tokens, not explicit values.
-- [ ] Ensure accessibility attributes from Radix UI are preserved.
-- [ ] Test keyboard navigation works correctly.
-- [ ] Use separate exports for compound components (not namespaced).
-- [ ] Run type checks (`pnpm run typecheck`) and tests (`pnpm run test`).
-
-For comprehensive patterns, component examples, and detailed guidelines, read `references/patterns.md`.
+Check the rendered component in supported themes. Verify keyboard operation, focus, and accessible names for changed interactions.
+For a loading button, verify that `disabled={false}` cannot enable it during loading.
+Run the project's applicable type checks and tests.

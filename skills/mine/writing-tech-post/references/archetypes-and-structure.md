@@ -143,10 +143,10 @@ Archetype selection gates every other dimension: voice rules, abstraction-ladder
 | Closing move | Open-source repo link OR "AI handles the long tail" motif. The motif's absence is itself diagnostic of a different sub-genre. |
 | Length norm | 2,000–5,000 words (provisional — cohort still consolidating). |
 | Byline norm | Multi-author; research-translation variants co-authored with the paper's researchers. |
-| Obligatory evidence | Named benchmark + ablation + named guardrails + cost/token-burn disclosure (newer). Ablation is the load-bearing credibility move — *not* an aside. Named checkers as concrete artifacts (MLE-STAR's debugging-agent + data-leakage-checker + usage-checker). |
+| Evidence by claim | Show operational evidence for a launch. Compare performance against a baseline on representative tasks. Use an ablation or equivalent causal evidence to attribute a gain to a component. Document relevant guardrails and costs (e.g., MLE-STAR's debugging, data leakage, and usage checkers). |
 | Voice register | Hybrid academic gloss + engineering imperative. Declarative present for capability, hedged conditional for limitations. Capability and limitation in same voice = over-claiming. |
 | Sub-variants | Research-translation (MLE-STAR — strongest constraints, academic-closest voice); capability-launch (operational metric instead of benchmark, lessons instead of ablation); tooling-platform (meta-infrastructure as subject; closest to migration shape); strategic-essay (contrast case — sibling genre, *not* a cohort post). |
-| Silent failure modes | Capability claims without benchmarks; demo-only evidence; missing ablation; "we used AI agents to" as a credential; bolt-on AI-future closing on unrelated posts; conflating LLM-calls with "agentic"; under-disclosed failure modes. |
+| Silent failure modes | Using one demo to claim general superiority, attributing gains without causal evidence, treating AI use as a credential, or omitting failure modes. |
 
 **Exemplars:**
 
@@ -212,6 +212,6 @@ Each archetype has a single most-likely failure mode. Catch it during draft revi
 - **Performance** — mean-only chart, or "we sped it up by 60%" without baseline + slice + distribution.
 - **Tutorial** — no prerequisites stated.
 - **Research** — no paper link, no method diagram, no evaluation table.
-- **AI/agent** — capability claim without benchmark or ablation.
+- **AI/agent** — comparison without a baseline or attribution without causal evidence.
 - **Security** — FUD framing, missing coordinated-disclosure timeline, or "we have you covered" close without naming residual gaps.
 - **All archetypes** — archetype-bait headline (title promises archetype A, body delivers archetype B).

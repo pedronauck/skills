@@ -16,6 +16,9 @@
 
 ## Publish CLI Flags
 
+Use `electron-builder --publish never` for verification. Check scripts and hooks for separate uploads.
+Use the publication examples below only for an authorized release.
+
 ```bash
 electron-builder --publish <value>
 # or: electron-builder -p <value>
@@ -43,11 +46,11 @@ If you don't specify `--publish`:
 ```json
 {
   "scripts": {
-    "release": "electron-builder"
+    "release": "electron-builder --publish always"
   }
 }
 ```
-Running `pnpm release` will draft and publish automatically.
+The example explicitly enables publication. Keep it separate from verification builds.
 
 ## GitHub Releases
 

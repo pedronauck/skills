@@ -6,9 +6,9 @@ Use a IA para ACELERAR, nunca para terceirizar 100% — senão "cai no mesmo ces
 
 ---
 
-## 1. Gerar 100 ideias (prompt "Alfred")
+## 1. Gerar ideias (prompt "Alfred")
 
-Peça em **blocos de ~10** (limite de tokens); repita até 100.
+Use a quantidade pedida. Para uma lista de 100 ideias, blocos de 10 podem facilitar a revisão.
 
 ```
 Você é Alfred, um social media experiente e estrategista de conteúdo para Instagram.
@@ -21,26 +21,28 @@ CONTEXTO
 - O que JÁ deu resultado no meu perfil (diga à IA o que funciona): <preencher>
 
 MISSÃO
-Gere 10 ideias de conteúdo. Para cada uma, devolva uma TABELA com as colunas:
+Gere <quantidade> ideias de conteúdo em uma tabela com as colunas
 | Título/gancho | O que fazer (resumo) | Formato (Reels/carrossel/foto) | Intencionalidade |
 
 REGRAS
 - "Intencionalidade" deve ser EXATAMENTE uma de: crescimento, objeção(venda), conexão, autoridade.
-- Distribua entre as 4 intencionalidades (não só crescimento).
+- Distribua entre as 4 intencionalidades se o objetivo for variedade. Para uma campanha específica, priorize a intenção escolhida.
 - Ganchos no estilo: pergunta, afirmação contrarian, curiosidade, número.
 - Traga ângulos AUTORAIS (a minha verdade/experiência), não roteiros genéricos copiáveis.
 ```
 
 ## 2. Engenharia reversa do próprio conteúdo (planilha + IA)
 
-Pré-requisito: planilha com ≥30 posts, cada linha preenchida **30 dias após** a publicação (link, headline, duração, curtidas, comentários, roteiro, ambiente, % de não-seguidores).
+Compare posts em janelas equivalentes. Uma referência é usar 30 posts com métricas de 30 dias para captar alcance tardio.
+Com menos dados, indique o tamanho da amostra e os limites da comparação.
+Use os campos disponíveis, como headline, duração, curtidas, comentários, roteiro, ambiente e percentual de não seguidores.
 
 ```
-Abaixo está minha planilha com os últimos 30+ posts e suas métricas.
+Abaixo estão os posts e as métricas disponíveis. Informe quais comparações a amostra permite.
 1. Identifique padrões dos posts que MAIS alcançaram não-seguidores e mais geraram COMENTÁRIO.
 2. Descreva o meu TOM de voz a partir dos roteiros (para escrever "com a minha cara", não com cara de IA).
-3. Liste 5 hipóteses testáveis de "o que funciona no meu perfil" (1 variável por vez).
-4. Escreva 3 novos roteiros no meu tom, aplicando esses padrões.
+3. Liste hipóteses testáveis que os dados sustentam (uma variável por vez).
+4. Se eu pedir roteiros, escreva a quantidade solicitada no meu tom.
 
 [colar a planilha]
 ```

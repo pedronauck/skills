@@ -1,6 +1,6 @@
 # Zustand State Management Patterns
 
-This document contains comprehensive patterns, best practices, and guidelines for working with Zustand in this project.
+Use examples that match the project’s store and middleware. Keep persistence optional.
 
 ## Table of Contents
 
@@ -30,7 +30,7 @@ This document contains comprehensive patterns, best practices, and guidelines fo
 - Cross-cutting concerns that don't belong to a single component
 
 **Do NOT use Zustand for:**
-- Server state (use TanStack Query instead)
+- Server state (use the existing query cache)
 - Component-local state (use React useState/useReducer)
 - Derived/computed data that can be calculated from server state
 
@@ -46,7 +46,9 @@ This document contains comprehensive patterns, best practices, and guidelines fo
 
 ## Store Architecture
 
-### Basic Store Template
+### Store with persistent local items
+
+This example assumes that local items and the selected ID must survive a reload.
 
 ```typescript
 import { create } from "zustand";
@@ -157,7 +159,7 @@ src/
 
 ### Recommended Middleware Order
 
-Apply middleware from outermost to innermost:
+When the project uses all three middleware, apply them in this order from outermost to innermost.
 1. `devtools` (outermost) - for Redux DevTools integration
 2. `persist` - for localStorage persistence
 3. `immer` (innermost) - for immutable updates with mutable syntax
@@ -171,7 +173,7 @@ create<State>()(
           // store implementation
         })
       ),
-      { name: "storage-key" }
+      { name: "storage-key", partialize: (state) => ({ theme: state.theme }) }
     ),
     { name: "StoreName" }
   )
@@ -201,7 +203,6 @@ persist(
 
     // Only persist specific fields
     partialize: (state) => ({
-      user: state.user,
       theme: state.theme,
       // Exclude: isLoading, error, actions, etc.
     }),
@@ -389,87 +390,44 @@ const useFilteredItems = (filter: string) => {
 
 ## Async Operations
 
-### Pattern with Loading and Error States
+### Save a local preference
+
+Keep asynchronous client operations separate from the server cache.
+This example allows one pending write and restores the previous theme if local storage fails.
 
 ```typescript
-interface AsyncState<T> {
-  data: T | null;
-  isLoading: boolean;
+interface ThemeState {
+  theme: string;
+  saving: boolean;
   error: Error | null;
-
-  actions: {
-    fetchData: () => Promise<void>;
-    reset: () => void;
-  };
+  actions: { save: (theme: string) => Promise<void> };
 }
 
-const useAsyncStore = create<AsyncState<User[]>>()(
-  immer((set) => ({
-    data: null,
-    isLoading: false,
-    error: null,
-
-    actions: {
-      fetchData: async () => {
-        set({ isLoading: true, error: null });
-        try {
-          const response = await fetch("/api/users");
-          const data = await response.json();
-          set({ data, isLoading: false });
-        } catch (error) {
-          set({
-            error: error instanceof Error ? error : new Error("Unknown error"),
-            isLoading: false,
-          });
-        }
-      },
-
-      reset: () => set({ data: null, isLoading: false, error: null }),
-    },
-  }))
-);
-```
-
-### Optimistic Updates
-
-```typescript
-interface TodoState {
-  todos: Todo[];
-
+const useThemeStore = create<ThemeState>()((set, get) => ({
+  theme: "system",
+  saving: false,
+  error: null,
   actions: {
-    toggleTodo: (id: string) => Promise<void>;
-  };
-}
-
-const useTodoStore = create<TodoState>()(
-  immer((set, get) => ({
-    todos: [],
-
-    actions: {
-      toggleTodo: async (id) => {
-        // Store original state for rollback
-        const originalTodos = get().todos;
-
-        // Optimistic update
-        set((state) => {
-          const todo = state.todos.find((t) => t.id === id);
-          if (todo) {
-            todo.completed = !todo.completed;
-          }
+    save: async (theme) => {
+      if (get().saving) return;
+      const previous = get().theme;
+      set({ theme, saving: true, error: null });
+      try {
+        await saveLocalTheme(theme);
+        set({ saving: false });
+      } catch (error) {
+        set({
+          theme: previous,
+          saving: false,
+          error: error instanceof Error ? error : new Error("Cannot save theme"),
         });
-
-        try {
-          await api.toggleTodo(id);
-        } catch (error) {
-          // Rollback on error
-          set({ todos: originalTodos });
-          throw error;
-        }
-      },
+      }
     },
-  }))
-);
+  },
+}));
 ```
+
+For remote mutations, use the query cache’s reconciliation and rollback policy.
 
 ---
 
@@ -569,13 +527,14 @@ persist(
   {
     name: "app-state",
     version: 2,
+    partialize: (state) => ({ username: state.username, preferences: state.preferences }),
     migrate: (persisted: any, version) => {
       if (version === 0) {
         // v0 -> v1: Rename field
         persisted.username = persisted.name;
         delete persisted.name;
       }
-      if (version === 1) {
+      if (version < 2) {
         // v1 -> v2: Add new field
         persisted.preferences = { notifications: true };
       }
@@ -593,6 +552,7 @@ const useStore = create(
     // store...
     {
       name: "store",
+      partialize: (state) => ({ theme: state.theme }),
       skipHydration: true,
     }
   )
@@ -643,30 +603,10 @@ test("increment increases count", () => {
 });
 ```
 
-### Mock Store in Tests
+### Component tests
 
-```typescript
-import { create } from "zustand";
-
-// Create a mock store creator
-const createMockStore = (overrides = {}) => {
-  return create<TestState>()(() => ({
-    count: 0,
-    name: "test",
-    actions: {
-      increment: vi.fn(),
-      reset: vi.fn(),
-    },
-    ...overrides,
-  }));
-};
-
-// Use in tests
-test("component uses store", () => {
-  const mockStore = createMockStore({ count: 5 });
-  // ... render component with mock store
-});
-```
+Initialize the real store with the relevant state. Render the component and exercise its public controls.
+Check the visible result. Keep mocks at unit-test I/O boundaries.
 
 ---
 
@@ -717,7 +657,7 @@ export const useFeatureFlags = create<FeatureFlagsState>()(
         isEnabled: (name) => get().flags[name] ?? false,
       },
     }),
-    { name: "feature-flags" }
+    { name: "feature-flags", partialize: (state) => ({ flags: state.flags }) }
   )
 );
 
@@ -849,7 +789,6 @@ persist(store, { name: "app" })
 persist(store, {
   name: "app",
   partialize: (state) => ({
-    user: state.user,
     preferences: state.preferences,
   }),
 })
@@ -898,15 +837,15 @@ set((state) => ({
 
 ## Checklist for Store Implementation
 
-Before considering a store implementation complete:
+Check the behavior that changed.
 
 - [ ] Store handles a single, focused domain
 - [ ] TypeScript interfaces are fully defined
 - [ ] Actions are grouped in an `actions` object
-- [ ] Middleware is applied in correct order (devtools > persist > immer)
-- [ ] Selector hooks are exported for all state slices
-- [ ] Only necessary state is persisted (using `partialize`)
-- [ ] Initial state is defined separately for reset functionality
+- [ ] If all three middleware apply, the order is `devtools` > `persist` > `immer`.
+- [ ] Consumers select only the state they need.
+- [ ] If persistence applies, `partialize` retains only required fields.
+- [ ] Reset keeps actions usable.
 - [ ] Loading and error states are handled for async operations
 - [ ] Store is tested with proper isolation
-- [ ] No server state is stored (use TanStack Query instead)
+- [ ] The existing query cache owns server data.

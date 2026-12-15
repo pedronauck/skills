@@ -1,6 +1,6 @@
 ---
 name: vc-strategy
-description: "Assess fundability, positioning, fundraising narrative, timing, round size, instruments, valuation, dilution, milestones, and term negotiation, including devtools/AI infrastructure. Excludes deck authoring and outreach execution."
+description: "Develop a fundraising strategy for a startup. Assess fundability, positioning, narrative, timing, round size, valuation, dilution, milestones, and terms, including devtools and AI infrastructure."
 ---
 
 # VC Strategy
@@ -22,4 +22,4 @@ For a full round design, connect cash/burn, credible milestones, timing, alterna
 
 Keep economics separate from control rights, state risks and uncertainty, and use qualified legal review for binding instrument/term decisions. Do not fabricate traction, accepted valuation, investor appetite, or expected returns. Recommend non-VC alternatives when the company's needs fit them better.
 
-Deliver the requested answer or strategy artifact with the reasoning and material gaps. Deck creation and outreach remain separate tasks unless included in the user's request.
+Deliver the requested strategy or answer with supporting evidence and material gaps. Use `vc-pitch-deck` for slides and `vc-outreach` for investor outreach when available.

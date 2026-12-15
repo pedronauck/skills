@@ -9,70 +9,17 @@ Common issues and their solutions when building Bubbletea applications.
 **Symptom:**
 Panels overflow and cover the title bar or status bar, especially on portrait/vertical monitors.
 
-**Root Cause:**
-Height calculation doesn't account for panel borders.
-
-**Solution:**
-Always subtract 2 for borders in height calculations. See [Golden Rules #1](golden-rules.md#rule-1-always-account-for-borders).
-
-```go
-// WRONG
-contentHeight := totalHeight - titleLines - statusLines
-
-// CORRECT
-contentHeight := totalHeight - titleLines - statusLines - 2  // -2 for borders
-```
-
-**Quick Fix:**
-```go
-func (m model) calculateLayout() (int, int) {
-    contentHeight := m.height
-    if m.config.UI.ShowTitle {
-        contentHeight -= 3  // title bar
-    }
-    if m.config.UI.ShowStatus {
-        contentHeight -= 1  // status bar
-    }
-    contentHeight -= 2  // CRITICAL: borders
-    return m.width, contentHeight
-}
-```
+Measure the visible title and status rows. Deduct the actual panel frame from the remaining space.
+Use [the content size calculation](golden-rules.md#available-content-size) to avoid negative dimensions in small terminals.
 
 ### Panels Misaligned (Different Heights)
 
 **Symptom:**
 One panel appears one or more rows higher/lower than adjacent panels.
 
-**Root Cause:**
-Text wrapping. Long strings wrap to multiple lines in narrower panels, making them taller.
-
-**Solution:**
-Never rely on auto-wrapping. Truncate all text explicitly. See [Golden Rules #2](golden-rules.md#rule-2-never-auto-wrap-in-bordered-panels).
-
-```go
-maxTextWidth := panelWidth - 4  // -2 borders, -2 padding
-
-// Truncate everything
-title = truncateString(title, maxTextWidth)
-subtitle = truncateString(subtitle, maxTextWidth)
-
-for i := range contentLines {
-    contentLines[i] = truncateString(contentLines[i], maxTextWidth)
-}
-```
-
-**Helper function:**
-```go
-func truncateString(s string, maxLen int) string {
-    if len(s) <= maxLen {
-        return s
-    }
-    if maxLen < 1 {
-        return ""
-    }
-    return s[:maxLen-1] + "…"
-}
-```
+Unexpected line breaks can increase the height of a narrow panel.
+Check the [text layout rules](golden-rules.md#rule-2-fit-text-to-the-available-cells) for fixed rows and wrapped content.
+Compare the visible row count with the panel height after each resize.
 
 ### Borders Not Rendering
 
@@ -80,12 +27,8 @@ func truncateString(s string, maxLen int) string {
 Panel borders missing or showing weird characters.
 
 **Possible Causes:**
-
-1. **Terminal doesn't support Unicode box drawing**
-   ```go
-   // Use ASCII fallback
-   border := lipgloss.NormalBorder()  // Uses +-| instead of ┌─┐
-   ```
+1. **Terminal lacks Unicode box drawing support**
+   Choose the project’s ASCII border fallback.
 
 2. **Terminal encoding issue**
    ```bash
@@ -110,35 +53,12 @@ Panel borders missing or showing weird characters.
 **Symptom:**
 Text or content extends beyond panel boundaries.
 
-**Solutions:**
+Use the [available content size](golden-rules.md#available-content-size) for both axes.
+Omit content when either dimension is zero.
 
-1. **For text content:**
-   ```go
-   // Truncate to fit
-   maxWidth := panelWidth - 4
-   content = truncateString(content, maxWidth)
-   ```
-
-2. **For multi-line content:**
-   ```go
-   // Limit both width and height
-   maxWidth := panelWidth - 4
-   maxHeight := panelHeight - 2
-
-   lines := strings.Split(content, "\n")
-   for i := 0; i < maxHeight && i < len(lines); i++ {
-       displayLines = append(displayLines,
-           truncateString(lines[i], maxWidth))
-   }
-   ```
-
-3. **For wrapped content:**
-   ```go
-   // Use lipgloss MaxWidth
-   content := lipgloss.NewStyle().
-       MaxWidth(panelWidth - 4).
-       Render(text)
-   ```
+- For single-line content, use the renderer’s ANSI-aware truncation helper. Preserve complete graphemes and terminal escape sequences.
+- For multiline content, wrap each line to the available cells before applying the vertical scroll offset.
+- Compare the visible width with and without styling. Check a wide character at the last cell.
 
 ## Mouse Issues
 
@@ -698,7 +618,7 @@ This prevents messing up the user's terminal when your app exits.
 
 If you're still stuck:
 
-1. Check the [Golden Rules](golden-rules.md) - 90% of issues are layout-related
+1. Check the [layout rules](golden-rules.md) for sizing, wrapping, and mouse input.
 2. Review the [Components Guide](components.md) for proper component usage
 3. Check the Bubble Tea v2 examples and upgrade guide in the installed module cache after `go get charm.land/bubbletea/v2`
 4. Ask in Charm Discord: https://charm.sh/discord

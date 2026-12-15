@@ -4,7 +4,7 @@ All 102 original directories were researched with Exa on September 14, 2026. Nat
 
 | Catalogue skill | Status | Install source | Evidence |
 | --- | --- | --- | --- |
-| [skills/curated/ai-sdk](../skills/curated/ai-sdk) | verified | [vercel/ai](https://github.com/vercel/ai) | [Reference](https://raw.githubusercontent.com/vercel/ai/HEAD/skills/use-ai-sdk/SKILL.md) |
+| [skills/curated/ai-sdk](../skills/curated/ai-sdk) | verified | [vercel/ai](https://github.com/vercel/ai) | [Path change](https://github.com/vercel/ai/commit/d256624504aa3acb4b8fee0789b999809f2da7db) |
 | [skills/curated/inngest](../skills/curated/inngest) | verified | [sickn33/antigravity-awesome-skills](https://github.com/sickn33/antigravity-awesome-skills) | [Reference](https://raw.githubusercontent.com/sickn33/antigravity-awesome-skills/HEAD/skills/inngest/SKILL.md) |
 | [skills/curated/mermaid-diagrams](../skills/curated/mermaid-diagrams) | verified | [softaworks/agent-toolkit](https://github.com/softaworks/agent-toolkit) | [Reference](https://raw.githubusercontent.com/softaworks/agent-toolkit/HEAD/skills/mermaid-diagrams/SKILL.md) |
 | [skills/curated/obsidian-bases](../skills/curated/obsidian-bases) | verified | [kepano/obsidian-skills](https://github.com/kepano/obsidian-skills) | [Reference](https://raw.githubusercontent.com/kepano/obsidian-skills/HEAD/plugins/obsidian/skills/obsidian-bases/SKILL.md) |

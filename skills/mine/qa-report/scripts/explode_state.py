@@ -29,21 +29,27 @@ def main() -> int:
             print(f"error: {csv_path}: header is {reader.fieldnames}, expected {FIELDS}", file=sys.stderr)
             return 1
         rows = list(reader)
+    out_dir = root / "scenarios"
     errors, seen = [], set()
     for i, row in enumerate(rows, start=2):
         rid = (row["id"] or "").strip()
         if not rid:
             errors.append(f"line {i}: empty id")
+        elif "/" in rid or "\\" in rid or "\0" in rid or rid != " ".join(rid.split()):
+            errors.append(f"line {i}: invalid scenario id {rid!r}")
         elif rid in seen:
             errors.append(f"line {i}: duplicate id {rid!r}")
         elif None in row or any(v is None for v in row.values()):
             errors.append(f"line {i} ({rid}): wrong column count")
+        else:
+            path = out_dir / f"{rid}.md"
+            if path.exists() or path.is_symlink():
+                errors.append(f"line {i}: {path} already exists")
         seen.add(rid)
     for err in errors:
         print(f"error: {err}", file=sys.stderr)
     if errors:
         return 1
-    out_dir = root / "scenarios"
     out_dir.mkdir(parents=True, exist_ok=True)
     for row in rows:
         front = "\n".join(
@@ -51,10 +57,8 @@ def main() -> int:
         )
         body = "\n\n".join(p.strip() for p in (row["notes"] or "").split("||") if p.strip())
         path = out_dir / f"{row['id'].strip()}.md"
-        if path.exists():
-            print(f"error: {path} already exists — refusing to overwrite", file=sys.stderr)
-            return 1
-        path.write_text(f"---\n{front}\n---\n\n{body}\n", encoding="utf-8")
+        with path.open("x", encoding="utf-8") as stream:
+            stream.write(f"---\n{front}\n---\n\n{body}\n")
     print(f"{out_dir}: {len(rows)} scenario files written")
     return 0
 

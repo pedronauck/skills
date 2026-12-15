@@ -4,8 +4,8 @@
     "ai-sdk": {
       "source": "vercel/ai",
       "sourceType": "github",
-      "skillPath": "skills/use-ai-sdk/SKILL.md",
-      "computedHash": "aee5bf7ecb066b54eae76799610fa8a9be9ff1ca9a000ea92d17c14ec862938b"
+      "skillPath": "skills/ai-sdk/SKILL.md",
+      "computedHash": "530fcf098b870365921ae2751f08ed14cc681f59298c5ce93067fd6d5522883f"
     },
     "inngest": {
       "source": "sickn33/antigravity-awesome-skills",
@@ -23,19 +23,19 @@
       "source": "kepano/obsidian-skills",
       "sourceType": "github",
       "skillPath": "plugins/obsidian/skills/obsidian-bases/SKILL.md",
-      "computedHash": "0a60cde572384cda054aba8d6bc033d174f54d2fd06bda4adae836eccaad856f"
+      "computedHash": "d149beb0c1690310b4c1989dcfee6792ac70944e7f8bdddb5764c4f0897ccf03"
     },
     "obsidian-cli": {
       "source": "kepano/obsidian-skills",
       "sourceType": "github",
       "skillPath": "plugins/obsidian/skills/obsidian-cli/SKILL.md",
-      "computedHash": "e3bf3bbdceb49c4a56a00c3ddede4cfc34388b6295ede7df0958722fe47e2333"
+      "computedHash": "d8ec458d3410dd22acab70ca7dc9ae6a9ae29fdad16ae5bbfa170fdf26315107"
     },
     "obsidian-markdown": {
       "source": "kepano/obsidian-skills",
       "sourceType": "github",
       "skillPath": "plugins/obsidian/skills/obsidian-markdown/SKILL.md",
-      "computedHash": "15a30b1845478055f0daa299356b8ba3a3d9a1d6c4225a1a7b1cadf61f1cd0f5"
+      "computedHash": "480a3db795892af5afe8176197d2dea32672ab32e391f1678be877a2ae51e0f7"
     },
     "requirements-clarity": {
       "source": "softaworks/agent-toolkit",
@@ -53,7 +53,7 @@
       "source": "vercel-labs/agent-browser",
       "sourceType": "github",
       "skillPath": "skills/agent-browser/SKILL.md",
-      "computedHash": "1369f96acbedfa4bfc3fe3be8a51ddd852449b2a6399159c81bf4b7e2112434e"
+      "computedHash": "bb10760ef4a133f773d663dcf6085af2e4b45846822e8f1794daefe01efa1821"
     },
     "autoresearch": {
       "source": "olelehmann100kMRR/autoresearch-skill",
@@ -65,7 +65,7 @@
       "source": "upstash/context7",
       "sourceType": "github",
       "skillPath": "skills/find-docs/SKILL.md",
-      "computedHash": "001a2a6137510cdffcc235f8571746d4636b5baaa315e6ca33ad2a169d05fa20"
+      "computedHash": "740734e0a83eee01105bdb9d425ca2948574bb9c4a2de4aac48eb4897821a376"
     },
     "documentation-writer": {
       "source": "github/awesome-copilot",
@@ -101,7 +101,7 @@
       "source": "obra/superpowers",
       "sourceType": "github",
       "skillPath": "skills/systematic-debugging/SKILL.md",
-      "computedHash": "b7b6e98c3bffe371893bdb69845ec61124a65b6a96313dc8d6a2bce4437b13eb"
+      "computedHash": "80e8138e22f668def1b86ed40e34036941a49eb7c48e8f55bd6df3b85af0aebb"
     },
     "tui-design": {
       "source": "hyperb1iss/hyperskills",
@@ -113,13 +113,13 @@
       "source": "vercel-labs/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/composition-patterns/SKILL.md",
-      "computedHash": "575757e3e25761c8c562d6e395d29f0b76c98b1273c0bd72d88e6ab1bc9c7d42"
+      "computedHash": "83cf190d70f3f52c580c7758bee1b6df0deda4effa8b770174fcbd0bb6290d3c"
     },
     "vercel-react-best-practices": {
       "source": "vercel-labs/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/react-best-practices/SKILL.md",
-      "computedHash": "ca7b0c0c6e5f2750043f7f0cd72d16ac4e2abc48f9b5500d047a4b77a2506212"
+      "computedHash": "2e444dd05851f250eb0b17fe3ca176d9636d13f09b33511f07dc7d34f422e0a0"
     },
     "verification-before-completion": {
       "source": "obra/superpowers",
@@ -155,7 +155,7 @@
       "source": "coreyhaines31/marketingskills",
       "sourceType": "github",
       "skillPath": "skills/copywriting/SKILL.md",
-      "computedHash": "6aaa371ad7277c452b650c838bd94ae061ae70bcd564f357b6e32feaec5c130f"
+      "computedHash": "d020c0359971da84c3077ac216e6b4d45fd46872c7629fb1e7506438054d73e1"
     },
     "google-ads": {
       "source": "jdrhyne/agent-skills",
@@ -167,7 +167,7 @@
       "source": "blader/humanizer",
       "sourceType": "github",
       "skillPath": "SKILL.md",
-      "computedHash": "99d9195cec720ebe9ae29956e710d7e278991bdd54366503cf1ff7b03f8de45c"
+      "computedHash": "3fc3cc6a9eee957717fea575741eb1a289f5d837126b1ab256137df6f911a9c9"
     },
     "professional-communication": {
       "source": "softaworks/agent-toolkit",

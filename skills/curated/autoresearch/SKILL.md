@@ -1,11 +1,11 @@
 ---
 name: autoresearch
-description: "Autonomously optimize any Claude Code skill by running it repeatedly, scoring outputs against binary evals, mutating the prompt, and keeping improvements. Based on Karpathy's autoresearch methodology. Use when: optimize this skill, improve this skill, run autoresearch on, make this skill better, self-improve skill, benchmark skill, eval my skill, run evals on. Outputs: an improved SKILL.md, a results log, and a changelog of every mutation tried."
+description: Use only when the user explicitly requests an autoresearch loop to optimize a skill. Compare prompt changes with a baseline using binary evals and a finite budget.
 ---
 
 # Autoresearch for Skills
 
-Most skills work about 70% of the time. The other 30% you get garbage. The fix isn't to rewrite the skill from scratch. It's to let an agent run it dozens of times, score every output, and tighten the prompt until that 30% disappears.
+Use this workflow only for an explicit request to run iterative optimization. A review, edit, or benchmark alone does not authorize mutations.
 
 This skill adapts Andrej Karpathy's autoresearch methodology (autonomous experimentation loops) to Claude Code skills. Instead of optimizing ML training code, we optimize skill prompts.
 
@@ -27,14 +27,14 @@ Take any existing skill, define what "good output" looks like as binary yes/no c
 
 ## before starting: gather context
 
-**STOP. Do not run any experiments until all fields below are confirmed with the user. Ask for any missing fields before proceeding.**
+Use the target, inputs, evals, and limits from the request. Resolve missing information from available evidence or the defaults below. Ask only about decisions that block a valid experiment.
 
 1. **Target skill** — Which skill do you want to optimize? (need the exact path to SKILL.md)
 2. **Test inputs** — What 3-5 different prompts/scenarios should we test the skill with? (variety matters — pick inputs that cover different use cases so we don't overfit to one scenario)
 3. **Eval criteria** — What 3-6 binary yes/no checks define a good output? (these are your "test questions" — see [eval-guide.md](eval-guide.md) for how to write good evals)
 4. **Runs per experiment** — How many times should we run the skill per mutation? Default: 5. (more runs = more reliable scores, but slower and more expensive. 5 is the sweet spot for most skills.)
 5. **Run interval** — How often should experiments cycle? Default: every 2 minutes. (shorter = faster iteration, but costs more)
-6. **Budget cap** — Optional. Max number of experiment cycles before stopping. Default: no cap (runs until you stop it).
+6. **Budget cap** — Respect the requested limits on experiments, runs, time, and cost. Without a cycle limit, test one mutation after the baseline. Do not start a run that would exceed a limit.
 
 ---
 
@@ -147,13 +147,13 @@ experiment	score	max_score	pass_rate	status	description
 0	14	20	70.0%	baseline	original skill — no changes
 ```
 
-**IMPORTANT:** After establishing baseline, confirm the score with the user before proceeding. If baseline is already 90%+, the skill may not need optimization — ask the user if they want to continue.
+With the baseline score, report any failure patterns. Stop if all checks pass or the budget does not permit another experiment.
 
 ---
 
 ## step 5: run the experiment loop
 
-This is the core autoresearch loop. Once started, run autonomously until stopped.
+Run experiments within the budget. Stop when any condition below applies.
 
 **LOOP:**
 
@@ -190,10 +190,12 @@ This is the core autoresearch loop. Once started, run autonomously until stopped
 
 8. **Repeat.** Go back to step 1 of the loop.
 
-**NEVER STOP.** Once the loop starts, do not pause to ask the user if you should continue. They may be away from the computer. Run autonomously until:
-- The user manually stops you
-- You hit the budget cap (if one was set)
-- You hit 95%+ pass rate for 3 consecutive experiments (diminishing returns)
+**Stop conditions**
+
+- The user stops the experiment.
+- The next experiment would exceed a budget limit.
+- Three consecutive experiments reach a pass rate of at least 95%.
+- The results support no further change.
 
 **If you run out of ideas:** Re-read the failing outputs. Try combining two previous near-miss mutations. Try a completely different approach to the same problem. Try removing things instead of adding them. Simplification that maintains the score is a win.
 

@@ -2,12 +2,12 @@
   "version": 1,
   "skills": {
     "skills/curated/ai-sdk": {
-      "treeHash": "8c9ca40a3bee710947033fc69cb1ae28119a96b3f6a642eb86ae60fcbe895a64",
+      "treeHash": "b6545826c905c675bf97464a6ce8c667d43dea64023a89b5190a4304ced94ba0",
       "source": "vercel/ai",
-      "upstreamPath": "skills/use-ai-sdk",
+      "upstreamPath": "skills/ai-sdk",
       "upstreamName": "ai-sdk",
       "localName": "ai-sdk",
-      "computedHash": "aee5bf7ecb066b54eae76799610fa8a9be9ff1ca9a000ea92d17c14ec862938b"
+      "computedHash": "530fcf098b870365921ae2751f08ed14cc681f59298c5ce93067fd6d5522883f"
     },
     "skills/curated/inngest": {
       "treeHash": "515f9905cfdb38303be0fa7f20b1a45d905e3b5b90bb36d838713b8b9415c1bc",
@@ -26,31 +26,31 @@
       "computedHash": "6d36e69adad781f106a2fb4b19ebc22bf0c211babdc0d1ae5822fa65abb48bd8"
     },
     "skills/curated/obsidian-bases": {
-      "treeHash": "f82126f2e58d839445fcd58c773de561c8dec9eeb15e6ad25e5696001e5aedf1",
+      "treeHash": "955879eeff8bfc0484769b81e65a695b4b9157c41e4eb0ab487526007f8535ca",
       "source": "kepano/obsidian-skills",
       "upstreamPath": "plugins/obsidian/skills/obsidian-bases",
       "upstreamName": "obsidian-bases",
       "localName": "obsidian-bases",
-      "computedHash": "0a60cde572384cda054aba8d6bc033d174f54d2fd06bda4adae836eccaad856f"
+      "computedHash": "d149beb0c1690310b4c1989dcfee6792ac70944e7f8bdddb5764c4f0897ccf03"
     },
     "skills/curated/obsidian-cli": {
-      "treeHash": "0120dcb93057fd4cd801c860514a4e6053042bf696c1424d0a21e3ff0f6a1ee5",
+      "treeHash": "0768dd35846eb701403fc3a0b7898387deceb56c093c94211a46da83b9bd2350",
       "source": "kepano/obsidian-skills",
       "upstreamPath": "plugins/obsidian/skills/obsidian-cli",
       "upstreamName": "obsidian-cli",
       "localName": "obsidian-cli",
-      "computedHash": "e3bf3bbdceb49c4a56a00c3ddede4cfc34388b6295ede7df0958722fe47e2333"
+      "computedHash": "d8ec458d3410dd22acab70ca7dc9ae6a9ae29fdad16ae5bbfa170fdf26315107"
     },
     "skills/curated/obsidian-markdown": {
-      "treeHash": "723d273e8653ecb2f20470fe4b2701e6a25698a2fb83b705094857e730c3daa4",
+      "treeHash": "c5fe70bbed67bf6132bc624a9ff7d580dd965f48809f4b288f7c3c94552ceabc",
       "source": "kepano/obsidian-skills",
       "upstreamPath": "plugins/obsidian/skills/obsidian-markdown",
       "upstreamName": "obsidian-markdown",
       "localName": "obsidian-markdown",
-      "computedHash": "15a30b1845478055f0daa299356b8ba3a3d9a1d6c4225a1a7b1cadf61f1cd0f5"
+      "computedHash": "480a3db795892af5afe8176197d2dea32672ab32e391f1678be877a2ae51e0f7"
     },
     "skills/curated/requirements-clarity": {
-      "treeHash": "b39c06ff2062e7241e9475c687a32782531a31f7b47a19bed36a5a436535d7f7",
+      "treeHash": "b33d009b387d52986b2a14422def74b45378d624354683be6bb6d85b32f857b2",
       "source": "softaworks/agent-toolkit",
       "upstreamPath": "skills/requirements-clarity",
       "upstreamName": "requirements-clarity",
@@ -66,15 +66,15 @@
       "computedHash": "b79a5c0bc187c7a3b08def2bd6a8f360966afab5047dbb81cbd3eab2e07d72b5"
     },
     "skills/curated/agent-browser": {
-      "treeHash": "23965b97ef1742cfd73f548bbc97005efd5f7a28848438295066574b53dd2893",
+      "treeHash": "6fe5779c657e28b8fa524205bf0720546b135bc4a5942ca81e461ac2f0608801",
       "source": "vercel-labs/agent-browser",
       "upstreamPath": "skills/agent-browser",
       "upstreamName": "agent-browser",
       "localName": "agent-browser",
-      "computedHash": "1369f96acbedfa4bfc3fe3be8a51ddd852449b2a6399159c81bf4b7e2112434e"
+      "computedHash": "bb10760ef4a133f773d663dcf6085af2e4b45846822e8f1794daefe01efa1821"
     },
     "skills/curated/autoresearch": {
-      "treeHash": "967233d43ec84d66ac59edf04e8666cddb0047dfda1f5b19be7a0b332cf3aeef",
+      "treeHash": "8af77edd03b1d2eae0c9ee5db892cd9764c74c453a7c310f4f9ae6e9bc164ab0",
       "source": "olelehmann100kMRR/autoresearch-skill",
       "upstreamPath": ".",
       "upstreamName": "autoresearch",
@@ -82,12 +82,12 @@
       "computedHash": "f8efb7dc97667bc62269aaa924ef176d50aaa11d34bd4882c6e42d6506315a27"
     },
     "skills/curated/context7": {
-      "treeHash": "1879edf79ed74f72e536b7b05256edef876b5de5554ca0e209bd4837d0cd3843",
+      "treeHash": "d16e83b4e63543f4abfab2e63100e4216993492734aaebb2da70145cd5540360",
       "source": "upstash/context7",
       "upstreamPath": "skills/find-docs",
       "upstreamName": "find-docs",
       "localName": "context7",
-      "computedHash": "001a2a6137510cdffcc235f8571746d4636b5baaa315e6ca33ad2a169d05fa20"
+      "computedHash": "740734e0a83eee01105bdb9d425ca2948574bb9c4a2de4aac48eb4897821a376"
     },
     "skills/curated/documentation-writer": {
       "treeHash": "968e309c8bf33629c13b4e3152498ebbd8cadd059535f3470e4959a3c38c69a4",
@@ -130,12 +130,12 @@
       "computedHash": "f9668ef7a583e7463681cd275a646533a4568a6d30f51b24616aec4fb6c44a5f"
     },
     "skills/curated/systematic-debugging": {
-      "treeHash": "e0425c4b9ebbc01e956731c60ac4045562693ac1c9cefe1a55e4d53259aba14f",
+      "treeHash": "6f1c05fc54fad7592215a47254c6b711e726172f13c6ab4fe78bc68e5b721845",
       "source": "obra/superpowers",
       "upstreamPath": "skills/systematic-debugging",
       "upstreamName": "systematic-debugging",
       "localName": "systematic-debugging",
-      "computedHash": "b7b6e98c3bffe371893bdb69845ec61124a65b6a96313dc8d6a2bce4437b13eb"
+      "computedHash": "80e8138e22f668def1b86ed40e34036941a49eb7c48e8f55bd6df3b85af0aebb"
     },
     "skills/curated/tui-design": {
       "treeHash": "d201a46884d552696bcea3bca783f53fb5ff5990216a75b99ae5e1a88ce3b91a",
@@ -146,20 +146,20 @@
       "computedHash": "df5eb80ddb1b62b27a53eacf24634a62754ea40a655cf74eb5299b26f3e5cebe"
     },
     "skills/curated/vercel-composition-patterns": {
-      "treeHash": "2e40546ae32afa6a4e63bdf8549ee36c3fa4f994e146c4132bfb38e21defc94b",
+      "treeHash": "94eb88d92f9a4690b8785cff5bb49a73bf88e2391b49b87b898450d2bd9a3228",
       "source": "vercel-labs/agent-skills",
       "upstreamPath": "skills/composition-patterns",
       "upstreamName": "vercel-composition-patterns",
       "localName": "vercel-composition-patterns",
-      "computedHash": "575757e3e25761c8c562d6e395d29f0b76c98b1273c0bd72d88e6ab1bc9c7d42"
+      "computedHash": "83cf190d70f3f52c580c7758bee1b6df0deda4effa8b770174fcbd0bb6290d3c"
     },
     "skills/curated/vercel-react-best-practices": {
-      "treeHash": "ae785014ff0d1f95e9c182ab0d392f64bb72bf1aaefa0cab9b1adc5b27c08d1f",
+      "treeHash": "136ddbc665a8606aa7b1fef7cbd5b47de9da2d7e156f6616e8dc606542c548a4",
       "source": "vercel-labs/agent-skills",
       "upstreamPath": "skills/react-best-practices",
       "upstreamName": "vercel-react-best-practices",
       "localName": "vercel-react-best-practices",
-      "computedHash": "ca7b0c0c6e5f2750043f7f0cd72d16ac4e2abc48f9b5500d047a4b77a2506212"
+      "computedHash": "2e444dd05851f250eb0b17fe3ca176d9636d13f09b33511f07dc7d34f422e0a0"
     },
     "skills/curated/verification-before-completion": {
       "treeHash": "e76a3b531c294979107d71c6430d329025b97b3cc9569d5d5517d2780a9c48bb",
@@ -202,12 +202,12 @@
       "computedHash": "de7e9085e875a651f209c826d1a5e7dd5f2436fb38fe565ef76b54492c1a0c22"
     },
     "skills/marketing/copywriting": {
-      "treeHash": "551415be61aa31f69658278f83472ab7bc515c8f76a7788c6a7d18d68969ccdf",
+      "treeHash": "5804126d36b13dd725cdc6cf1593884114a7736401a0e680e7c8abe7e9c02ee9",
       "source": "coreyhaines31/marketingskills",
       "upstreamPath": "skills/copywriting",
       "upstreamName": "copywriting",
       "localName": "copywriting",
-      "computedHash": "6aaa371ad7277c452b650c838bd94ae061ae70bcd564f357b6e32feaec5c130f"
+      "computedHash": "d020c0359971da84c3077ac216e6b4d45fd46872c7629fb1e7506438054d73e1"
     },
     "skills/marketing/google-ads": {
       "treeHash": "0f3a738670aba8843152a7525445cbc70bbb1fa598567493ca59132a990c4f6e",
@@ -218,12 +218,12 @@
       "computedHash": "caf6a28b3f5fc4dff4b4b8a0d7f57764ed0cd8854081d0f6d014f30a04e84144"
     },
     "skills/marketing/humanizer": {
-      "treeHash": "3b8e5f084b2d7a9561a315866a4fbc1c9b82eabc9c0fbaa7a3d3357f364b1fa1",
+      "treeHash": "1eb9bf6fded9a6ef6ca938cb7ae923623ca0d3c32ae6f9e1b9c07ac14727d85c",
       "source": "blader/humanizer",
       "upstreamPath": ".",
       "upstreamName": "humanizer",
       "localName": "humanizer",
-      "computedHash": "99d9195cec720ebe9ae29956e710d7e278991bdd54366503cf1ff7b03f8de45c"
+      "computedHash": "3fc3cc6a9eee957717fea575741eb1a289f5d837126b1ab256137df6f911a9c9"
     },
     "skills/marketing/professional-communication": {
       "treeHash": "0f1afb55fc6e72fc364611f3208120041c4dd16ef9c83b0237edf7a20de435cc",

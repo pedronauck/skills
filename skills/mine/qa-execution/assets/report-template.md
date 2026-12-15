@@ -21,11 +21,11 @@
 
 <!-- Created with every row Pending BEFORE the first session. Updated after each session and each fix. -->
 
-| # | Charter | Journey / Scenario | Persona | Tour | Status | Issue | Fix commit |
+| # | Charter | Journey / Scenario | Persona | Tour | Status | Issue | Fix evidence |
 |---|---|---|---|---|---|---|---|
 | 1 | CH-<slug> | J-<slug> / <id> | <name> | <tour> | Pending | | |
 
-Status legend: `Pending | Pass | Fixed | Skipped | Blocked (needs human verify) | Blocked (human decision)`
+Status legend: `Pending | Pass | Fail | Fixed | Skipped | Blocked (needs human verify) | Blocked (human decision)`
 
 ## Session Debriefs
 
@@ -49,8 +49,8 @@ Status legend: `Pending | Pass | Fixed | Skipped | Blocked (needs human verify) 
 ### BUG-<YYYYMMDD>-<slug>: <title>
 - **Symptom:** <user-side observable>
 - **Root cause:** <stated separately from the symptom>
-- **Fix:** <commit SHA, one logical fix>
-- **Regression test:** <path — failed before, passes after> <!-- or: documented replay + reason + automation-backlog entry -->
+- **Fix:** <commit SHA or provisional patch reference>
+- **Verification:** <owning suite and result, or documented replay with evidence>
 - **Retested:** <impacted journey + adjacent journeys, fresh sessions>
 
 ## Paper Cuts
@@ -59,7 +59,7 @@ Status legend: `Pending | Pass | Fixed | Skipped | Blocked (needs human verify) 
 
 | Persona | Where (journey/step) | Felt | Sharpness | Outcome |
 |---|---|---|---|---|
-| <name> | J-<slug> step <N> | "<persona language>" | sharp/dull | fixed (SHA) / deferred / watching |
+| <name> | J-<slug> step <N> | "<persona language>" | sharp/dull | fixed (SHA) / provisional / deferred / watching |
 
 ## Runtime Errors Observed
 

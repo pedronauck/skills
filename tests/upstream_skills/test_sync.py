@@ -273,6 +273,21 @@ class UpstreamSyncTest(unittest.TestCase):
         with self.assertRaisesRegex(sync.SyncError, "Unsafe path"):
             sync.load_manifest(self.root)
 
+    def test_replacement_cannot_change_or_duplicate_the_published_name(self):
+        before = sync.tree_hash(self.root / self.entry["path"])
+        for new in ('name: unexpected', 'name: "local-alias"\nname: duplicate'):
+            with self.subTest(new=new):
+                self.entry["replacements"] = [{"file": "SKILL.md", "old": 'name: "local-alias"', "new": new}]
+                sync.write_json(self.root / "upstream/sources.json", {
+                    "version": 1, "cliVersion": "1.5.26", "skills": [self.entry],
+                })
+                with patch.object(sync.subprocess, "run", side_effect=self.native_install):
+                    with self.assertRaisesRegex(sync.SyncError, "name"):
+                        sync.run_command(self.root, self.args())
+                self.assertEqual(before, sync.tree_hash(self.root / self.entry["path"]))
+                self.assertFalse((self.root / "upstream/skills-lock.json").exists())
+                self.assertFalse((self.root / "upstream/catalog-lock.json").exists())
+
     def test_parent_selection_includes_transitive_dependencies_only(self):
         child = {**self.other, "requiredBy": [self.entry["path"]]}
         grandchild = {"path": "skills/curated/guide", "requiredBy": [child["path"]]}

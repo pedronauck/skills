@@ -1,13 +1,13 @@
 ---
 name: ci-speedup
-description: Speed up a repository's GitHub Actions CI, deploy and release workflows. Measures a per-job baseline, then applies change scoping, parallel jobs, caching, test sharding, a stable gate job and Ubicloud runners for private repos, delivered as one PR with before/after timings. Use when CI is slow or when asked to audit, optimize or port CI speed-ups to a repo; not for a first CI from scratch, one failing check, or non-GitHub CI.
+description: "Measure or reduce GitHub Actions runtimes for CI, deployment, and release workflows while preserving coverage. Excludes initial setup and individual check failures."
 ---
 
 # CI speedup
 
-Make an existing GitHub Actions pipeline faster without reducing what it verifies. The deliverable is one pull request whose own CI runs prove the gain.
-
-Most of the gain comes from the job graph (what runs, in parallel, on which diff), then from caches, then from runner size. Apply in that order and stop when the measured critical path is short: a pipeline that already finishes in about 3 minutes gets hygiene only (concurrency, timeouts), not machinery.
+Measure the critical path of an existing GitHub Actions pipeline. Preserve coverage.
+For a timing audit, report evidence and estimated savings. For implementation, verify the changed graph.
+When delivery is authorized, use one PR to measure the result.
 
 ## Invariants
 
@@ -17,7 +17,7 @@ These hold for every change. They exist because each one has broken a real pipel
 - **Fail closed.** Scope selection runs everything on an unknown path, a failed diff, a malformed input, and every non-PR event.
 - **No trigger-level `paths`/`paths-ignore`** on a workflow that provides a required check or that a deploy listens to: the check stays pending forever and the deploy never fires. Skip inside the workflow instead.
 - **Keep contracts by name.** Before renaming anything, find who consumes it: required status checks, `workflow_run` listeners (they match the workflow `name:`), commit-subject prefixes used by release jobs, OIDC trusted-publisher configs (they match the workflow filename), files generated or synced from another repo.
-- **One stable gate job** with `if: always()` is the only check to require. It must reject `failure`, `cancelled`, and any skip the scope did not ask for.
+- **One stable gate job** with `if: always()` can aggregate a split workflow. Preserve required check names until the owner migrates them. It must reject `failure`, `cancelled`, and any skip the scope did not ask for.
 - **Side effects wait for the whole gate.** A job that publishes, deploys or tags depends on the gate for the exact commit, never on a subset of the split jobs. Letting default-branch runs finish instead of cancelling must not let an older commit deploy last (`references/release-deploy.md` §Ordering).
 - **A split proves its own coverage.** Shards and lanes are checked against the inventory of what should have run; a green matrix alone does not show that (`references/tests.md` §Prove the partition).
 - **Only the default branch writes caches.** Pull requests restore. This includes implicit writers such as setup actions and Buildx `cache-to`.
@@ -26,18 +26,25 @@ These hold for every change. They exist because each one has broken a real pipel
 
 ## Procedure
 
-1. **Isolate.** Work in a new worktree and branch from the up-to-date default branch (`origin/<default>`, not the local checkout, which may be dirty or behind). Use the harness worktree tool when there is one.
-2. **Audit and measure.** Follow `references/audit.md`. Run `scripts/ci-baseline.sh <owner/repo>` (read-only, a few `gh` calls) to get per-job and per-step durations. Write down the critical path, the fixed per-job setup cost, the required check names, and every contract from the invariants. Do not run the project's test or build suites locally to measure; CI numbers are the evidence.
-3. **Pick by payoff.** Use the table below against the measured numbers. Estimate each saving from the baseline and skip any change whose saving is smaller than the per-job setup cost it adds.
-4. **Apply.** Follow the repo's existing conventions first (action pinning style, job naming, setup composite, lint of workflow files, commit format). `assets/` holds starting points for a repo that has none of the structure yet; adapt them, do not paste them over a working pipeline.
-5. **Verify on the PR.** Push, open the PR, and read each job's result and duration on the pushed head. A job stuck `queued` on an Ubicloud label means the app is not installed for that repo: report it, do not switch the label back silently. Caches saved only on the default branch are cold on the PR, so say which numbers are cold. Deploy, publish and release paths do not run on a pull request: walk each event (pull request, default-branch push, release push, dispatch, re-run of failed jobs) through the changed job graph and write the result under Risks.
-6. **Report** in the PR body using the format at the end.
+1. Measure with `references/audit.md` and `scripts/ci-baseline.sh <owner/repo>`.
+   Identify critical steps, fixed setup cost, required checks, and downstream consumers.
+   If timings are unavailable, separate static observations from unverified estimates.
+2. Select changes from the table by net savings after setup costs. Check the graph, caches, and runner size.
+   For a pipeline near three minutes, prefer simple concurrency or timeout changes.
+3. For implementation, use an isolated worktree and branch from the current remote default branch.
+   Reuse the assigned worktree on resume. Follow repository conventions for action pins, job names, and setup.
+4. Validate the workflow and scope selection. For the bundled selector, run `python3 assets/ci-scope.py --self-test` from the skill directory.
+   Trace PRs, default-branch pushes, releases, dispatches, and reruns through the gate. Record untested side effects as risks.
+5. When authorized, push and open or update the PR. Check job results and durations on its current head.
+   Compare similar changes, runner classes, and cache states. Identify cold caches and any change in runner-minutes.
+   Investigate queued Ubicloud jobs, including app access. Report the blocker before changing runner policy.
+   Without comparable CI results, report estimates and missing evidence. Local test times cannot establish a CI gain.
 
 ## What to apply
 
 | Measured symptom | Change | Read |
 |---|---|---|
-| New pushes pile up runs; title edits restart CI | PR-only cancel-in-progress; drop `edited` from PR types; title lint in its own tiny workflow | `references/pipeline.md` §Concurrency |
+| New pushes pile up runs; title edits restart CI | Cancel superseded PR runs. Keep `edited` for title and body checks in a separate workflow. Exclude it from heavy code jobs. | `references/pipeline.md` §Concurrency |
 | Docs-only or single-area PRs pay the full pipeline | `changes` job with a conservative scope script, skips inside the workflow, gate that knows the expected skips | `references/pipeline.md` §Scope, §Gate |
 | One serial `verify`/`check` chain dominates | Split into parallel jobs that depend only on `changes`; keep the local script intact | `references/pipeline.md` §Parallel jobs |
 | A single test or E2E job is the critical path | Framework-native shards, per-suite jobs, worker settings matched to the runner | `references/tests.md` |
@@ -59,7 +66,8 @@ Bundled files:
 
 ## PR format
 
-Title follows the repo's commit convention (commonly `ci: speed up CI with <main changes>`). Omit sections that would be empty.
+Use the repository template and commit convention. Include the evidence below in matching sections.
+Use this outline when no template exists. Omit empty optional sections.
 
 ```markdown
 ## Summary

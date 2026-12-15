@@ -8,44 +8,35 @@ metadata:
 ---
 # TweetSmash API
 
-Use this skill to work directly with the TweetSmash REST API using current endpoint evidence. Reuse documentation already verified in this task; refresh it when missing, stale, or contradicted by the API. Read `references/api-reference.md` before choosing an endpoint. Read `references/bookmarks-filters.md` only when bookmark filtering is required.
+Use the endpoint contract in `references/api-reference.md` when you need it. Reuse evidence from the current task. Verify missing, stale, or conflicting details before relying on them.
 
-## Procedures
+## Build the request
 
-**Step 1: Validate Credentials and Scope**
-1. Confirm that a TweetSmash API key is available before making requests. Prefer `TWEETSMASH_API_KEY` in the shell environment.
-2. Read `references/api-reference.md` to confirm the current endpoint, required headers, rate limits, and status codes.
-3. If the task requires bookmark filtering or pagination, read `references/bookmarks-filters.md`.
+Generating code, URLs, or sample payloads works offline. It requires no API key or live request.
 
-**Step 2: Build the Request**
-1. Use `Authorization: Bearer $TWEETSMASH_API_KEY` on every request.
-2. Use `Content-Type: application/json` for all examples in this skill. Keep the base URL as `https://api.tweetsmash.com/v1`.
-3. If the task fetches bookmarks with filters, execute `python3 <tweetsmash-api-dir>/scripts/build-bookmarks-url.py` with the needed flags to generate a correctly encoded URL.
-4. If the task adds labels, start from `assets/add-labels-body.json` and fill in `tweet_ids` plus either `label_id` or `label_name`.
-5. If the task removes labels, start from `assets/remove-labels-body.json` and fill in `tweet_ids` plus `label_name`.
+| Task | Endpoint | Input |
+| --- | --- | --- |
+| Fetch bookmarks | `GET /bookmarks` | Use `references/bookmarks-filters.md` for filters, search, and pagination. |
+| Identify labels | `GET /labels` | Check names, IDs, or usage counts. |
+| Add a label | `POST /labels/add` | Use `assets/add-labels-body.json` with `tweet_ids` and either `label_id` or `label_name`. |
+| Remove a label | `POST /labels/remove` | Use `assets/remove-labels-body.json` with `tweet_ids` and `label_name`. |
 
-**Step 3: Execute the Correct Endpoint**
-1. Fetch bookmarks with `GET /bookmarks`. Use the URL from `scripts/build-bookmarks-url.py` when filters, search, or cursors are present.
-2. List labels with `GET /labels` when the task needs current label IDs, label names, or usage counts.
-3. Add labels with `POST /labels/add` when the task needs to organize one or more bookmarked tweets.
-4. Remove labels with `POST /labels/remove` when the task needs to clean up or reclassify bookmarked tweets.
-5. Use cURL for quick execution or translate the same request into the caller’s runtime only after the endpoint and payload are confirmed.
+For encoded bookmark URLs, run `python3 <tweetsmash-api-dir>/scripts/build-bookmarks-url.py` with the relevant flags. Use `--help` to check the flags.
+For another page, pass the previous `meta.next_cursor` as `--cursor`.
 
-**Step 4: Verify the Response**
-1. Confirm that the response JSON contains `"status": true` before reporting success.
-2. For bookmark reads, inspect `meta.next_cursor`, `meta.limit`, and `meta.total_count` when pagination matters.
-3. For label mutations, confirm the success message matches the intended action.
-4. If the task depends on label existence and the mutation response does not establish it, call `GET /labels` to verify the resulting state.
+## Execute and verify
 
-**Step 5: Return a Usable Result**
-1. Summarize the request method, endpoint, and effective filters or payload fields that were used.
-2. Return the response body or a structured summary, depending on the caller’s requested output format.
-3. If follow-up pagination is possible, expose `meta.next_cursor` so the next request can continue from the prior page.
+- Make live requests only within the authorized scope. Change labels only when authorization covers the action, target bookmarks, and label.
+- Before a live request, check that `TWEETSMASH_API_KEY` is available without displaying its value.
+- Use `https://api.tweetsmash.com/v1`, `Authorization: Bearer $TWEETSMASH_API_KEY`, and `Content-Type: application/json` with cURL or the caller's runtime.
+- For an ambiguous label name, resolve the target before writing. Use `GET /labels` if necessary.
+- Check for `"status": true` before reporting success. For writes, verify that the message matches the requested change. If label existence matters and remains uncertain, check `GET /labels`.
+- For reads, check the returned data. For pagination, inspect `meta.next_cursor`, `meta.limit`, and `meta.total_count`.
+- Report the method, endpoint, effective filters or payload fields, and requested data or summary. Include `meta.next_cursor` when another page is available.
 
-## Error Handling
+## Recover from errors
 
-* If authentication fails with `401`, confirm that the bearer token is present, non-empty, and taken from the correct TweetSmash account.
-* If the API returns `402`, stop and report that the current plan does not permit the requested API access.
-* If the API returns `429`, stop issuing requests and honor `Retry-After` or current rate-limit headers. The bundled reference records a historical limit; do not treat it as universal or retry in a tight loop.
-* If a bookmark query becomes hard to assemble by hand, rerun `python3 <tweetsmash-api-dir>/scripts/build-bookmarks-url.py --help` and rebuild the URL instead of manually concatenating query strings.
-* If a label mutation is ambiguous, list labels first with `GET /labels` and then rerun the mutation using the confirmed label identifier or label name.
+- **401** — Check the key and account without exposing the key.
+- **402** — Stop and report the plan restriction.
+- **429** — Stop requests and respect `Retry-After` or current rate limits. The reference gives a historical limit.
+- **Uncertain write result** — Check the affected bookmarks and their tags before retrying. Label counts alone cannot confirm individual assignments. Retry only confirmed missing changes within scope. If you cannot verify the state, report the uncertainty without repeating the write.
