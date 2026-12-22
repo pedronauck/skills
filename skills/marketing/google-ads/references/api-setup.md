@@ -106,10 +106,12 @@ SELECT
   metrics.conversions,
   metrics.conversions_value
 FROM keyword_view
-WHERE segments.date DURING LAST_90_DAYS
+WHERE segments.date BETWEEN 'YYYY-MM-DD' AND 'YYYY-MM-DD'
   AND ad_group_criterion.status = 'ENABLED'
 ORDER BY metrics.cost_micros DESC
 ```
+
+`DURING` has no 90-day option, so give the start and end dates with `BETWEEN`.
 
 Apply spend or volume thresholds only after the user supplies an account-appropriate threshold or the analysis derives and explains one.
 
